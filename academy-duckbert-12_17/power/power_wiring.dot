@@ -1,0 +1,59 @@
+// Duckbert — full wiring diagram (power + signals)
+// Render:  dot -Tsvg -o power_wiring.svg power_wiring.dot
+//          dot -Tpng -Gdpi=140 -o power_wiring.png power_wiring.dot
+//          dot -Tpdf -o power_wiring.pdf power_wiring.dot
+digraph wiring {
+  graph [rankdir=LR, splines=spline, bgcolor="white",
+         fontname="Helvetica", pad=0.4, nodesep=0.45, ranksep=0.85,
+         label="DUCKBERT — POWER + SIGNAL WIRING   (2S LiPo → Mini560 5V buck → SuperMini + shield · I2C sensors)",
+         labelloc=b, fontsize=22, fontcolor="#0B1F3A"];
+
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=13,
+        color="#CCCCCC", fillcolor="#F7F8FA", fontcolor="#263247", margin="0.2,0.14"];
+  edge [fontname="Helvetica", fontsize=11, fontcolor="#263247", color="#1A1A1A", penwidth=1.6];
+
+  /* ---- power chain ---- */
+  batt [label="2S LiPo pack\n7.4 V · 25 C · 800 mAh\nSM 2.0 discharge plug\n+ JST-XH 3-pin balance", fillcolor="#FFF0E8", color="#F05A28"];
+  fuse [label="5 A blade fuse\nslow-blow", fillcolor="#FFF8E1", color="#B8460A", fontsize=12];
+  buck [label="Mini560 buck\nFIXED 5.0 V · 5 A\nIN+  IN−\nOUT+ OUT−", fillcolor="#F05A28", fontcolor="#FFFFFF", color="#C52B22"];
+  cap  [label="C 1000 µF / 16 V\nlow-ESR\n(across the rail,\nnear servo headers)", fillcolor="#FFFFFF", color="#888888", fontsize=12];
+  rail5 [label="5 V RAIL", fillcolor="#EDF4FA", color="#0B1F3A", fontsize=15, penwidth=2, style="rounded,filled,bold"];
+  railg [label="GND RAIL\n(common)", fillcolor="#E4E8EC", color="#0B1F3A", fontsize=15, penwidth=2, style="rounded,filled,bold"];
+
+  batt -> fuse [label="  + red", color="#C52B22", fontcolor="#C52B22", penwidth=2];
+  fuse -> buck [label="  IN+", color="#C52B22", fontcolor="#C52B22", penwidth=2];
+  batt -> buck [label="  − black → IN−", color="#1A1A1A", penwidth=2];
+  buck -> rail5 [label="  OUT+", color="#C52B22", fontcolor="#C52B22", penwidth=2.4];
+  buck -> railg [label="  OUT−", penwidth=2.4];
+  cap  -> rail5 [dir=both, color="#888888", style=dashed, label="  ", fontsize=9];
+  cap  -> railg [dir=both, color="#888888", style=dashed];
+  { rank=same; rail5; railg; }
+
+  /* ---- robot core ---- */
+  subgraph cluster_core {
+    label="ESP32-C3 SuperMini + expansion shield"; fontsize=14; fontcolor="#0B1F3A";
+    color="#CCCCCC"; style="rounded"; penwidth=1.4;
+    mini   [label="ESP32-C3 SuperMini\n\"5V\" pin ◄ 5 V rail\nGND ◄ rail\nonboard LDO → 3V3", fillcolor="#0B1F3A", fontcolor="#FFFFFF", color="#0B1F3A"];
+    shield [label="Shield servo headers\n3-pin: V+ · signal · GND\nV+ / GND fed from rails", fillcolor="#EDF4FA", color="#667085"];
+  }
+  servos [label="6 × SG90 servos (muscles)\nL: hip roll GPIO3 · hip pitch GPIO4 · knee GPIO6 *\nR: hip roll GPIO0 · hip pitch GPIO1 · knee GPIO2\n* GPIO5 skipped on this build (firmware note)", fillcolor="#FFFFFF", color="#0B1F3A"];
+
+  rail5 -> shield [label="  V+ = 5 V  ⚠ never 3V3", color="#C52B22", fontcolor="#C52B22", penwidth=2];
+  railg -> shield [label="  GND", penwidth=2];
+  shield -> servos [label="  signals: G3 · G4 · G6 │ G0 · G1 · G2", color="#0B1F3A"];
+  rail5 -> mini [label="  \"5V\" pin", color="#C52B22"];
+  mini -> railg [label="  GND", color="#1A1A1A"];
+
+  /* ---- I2C peripherals ---- */
+  imu  [label="GY-521 · MPU-6050 (inner ear)\naddr 0x68 · hardware I2C\nVCC → 3V3   GND → GND\nSDA → GPIO8   SCL → GPIO9", fillcolor="#EDF4FA", color="#667085"];
+  oled [label="OLED 1.3\" SH1106 (face)\naddr 0x3C · OWN bit-banged pins\n(not shared with IMU bus)\nVCC → 3V3   GND → GND\nSDA → GPIO10   SCL → GPIO7", fillcolor="#EDF4FA", color="#667085"];
+
+  mini -> imu  [label="  SDA 8 / SCL 9", color="#F05A28", fontcolor="#B8460A"];
+  mini -> imu  [label="  3V3 + GND", color="#667085", fontcolor="#667085", style=dashed, fontsize=10];
+  mini -> oled [label="  SDA 10 / SCL 7", color="#F05A28", fontcolor="#B8460A"];
+  mini -> oled [label="  3V3 + GND", color="#667085", fontcolor="#667085", style=dashed, fontsize=10];
+
+  /* ---- charging (external) ---- */
+  chg [label="IMAX B3\nbalance charger\n(external only)", style="rounded,filled,dashed", fillcolor="#FFFFFF", color="#667085"];
+  batt -> chg [label="  JST-XH balance lead\n  charge ONLY — never in-robot", style=dashed, color="#667085", fontcolor="#667085", constraint=false];
+}

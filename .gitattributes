@@ -1,0 +1,4 @@
+# Windows batch files must stay CRLF: cmd.exe mis-parses LF-only batch files
+# (`goto` into a label can fail with "The syntax of the command is incorrect.").
+*.cmd text eol=crlf
+*.bat text eol=crlf

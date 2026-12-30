@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "python": {
+    "version": "3.12.16",
+    "build": "20261110",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.12.16%2B20261110-x86_64-pc-windows-msvc-install_only.tar.gz",
+    "sha256": "e23fe5b16926de1d81661b1a97352e89fb167549c55a6825796ccd0f32ec7f1b"
+  },
+  "duckbert": {
+    "commit": "4d0f5d3d4b6340f495b426d909cc4c2824ffc520",
+    "url": "https://codeload.github.com/thinking0things/duckbert/zip/4d0f5d3d4b6340f495b426d909cc4c2824ffc520",
+    "sha256": "5cd8fa4122edd37154be72ff67296603c613c5f8a144eb1a000f046f1a6279e7"
+  },
+  "wheels": {
+    "platform": "win_amd64",
+    "python": "3.12",
+    "abi": ["cp312", "abi3", "none"]
+  }
+}

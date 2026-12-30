@@ -1,0 +1,17 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.~lock.*#
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python / virtualenv caches
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+
+# GitHub Pages build output (generated in CI)
+_site/

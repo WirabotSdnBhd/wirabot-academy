@@ -1,0 +1,26 @@
+.~lock.*#
+*.pdf
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+labs/output/*
+!labs/output/.gitkeep
+labs/_clown_tmp.xml
+
+# generated PDFs (tools/build_lesson_plan_pdf.py)
+build/
+
+# internal project files - not for deployment to group laptops
+PLAN.md
+IMPROVEMENTS.md
+slideImages/
+bom.csv
+bom_price_per_set.csv
+bom_sourcing.csv
+robotics_classes_malaysia.csv
+
+# Windows offline USB bundle build output
+windows/dist/
+windows/bundle/
+windows/payload/
+windows/*.zip

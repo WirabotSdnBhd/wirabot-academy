@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duckbert 2 — Break the Robot</title>
+<link rel="stylesheet" href="wirabot.css">
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="slide stage">
+  <p class="kicker">Topics 5–7 · Labs 2 and 3</p>
+  <h1 class="title">Break<br>the Robot</h1>
+  <p class="lead" style="max-width:640px">Find out that a walk is just numbers. Then write his walking rule yourself.</p>
+  <img class="mascot" src="assets/duckbert.png" alt="Duckbert robot render">
+  <aside class="notes">Deck 2 covers Topics 5–7 (~90 min incl. break 2). Lab 2 is instructor-led; students shout values, every group runs attempts on their own machine. Slides with an orange edge = laptops open. The predict-then-reveal slides build on → (R reveals everything at once).</aside>
+</section>
+
+<!-- 2 · section lab2 -->
+<section class="slide section">
+  <p class="kicker">50 minutes · instructor-led</p>
+  <div class="label">Lab 2 <span class="slash">/</span> Break the gait</div>
+  <div class="sub"><span class="chip">Level 4 · optimization</span> &nbsp; Gaits are parameters, not magic.</div>
+</section>
+
+<!-- 3 · ground rules -->
+<section class="slide lab">
+  <p class="kicker">Lab 2 · how this works</p>
+  <h2>Ground rules</h2>
+  <ul class="tight">
+    <li>I project it. <strong>You shout the values.</strong></li>
+    <li>Every group runs the attempt on its own laptop</li>
+    <li>You edit only your <strong>sandbox copies</strong>. <strong>Reset Sandbox</strong> puts everything back in one click</li>
+  </ul>
+  <div class="roles" style="margin-top:30px">
+    <div class="role"><b>Pilot</b><span>Keyboard</span></div>
+    <div class="role"><b>Navigator</b><span>Reads and calls the prediction</span></div>
+    <div class="role"><b>Scribe</b><span>Logs values and distances</span></div>
+    <div class="role"><b>Spotter</b><span>Checks plots and safety</span></div>
+  </div>
+  <p class="small" style="margin-top:16px"><strong>Rotate roles at every notebook.</strong> Units: <span class="mono">1 rad ≈ 57°</span> · <span class="mono">50 Hz = 50 updates a second</span></p>
+  <aside class="notes">Setup: six notebooks per laptop, own my_gait.json + my_robot.xml. Pristine copies restored by reset.sh (or the Reset Sandbox button). Students turn dials in-cell (factors) — they never hand-edit the JSON. The gait file holds 18 numbers — one fitted walking pattern; they'll turn five of them like dials.</aside>
+</section>
+
+<!-- 4 · Lab 2a -->
+<section class="slide lab">
+  <p class="kicker">Lab 2a · first flight · 8 minutes</p>
+  <h2>Open the viewer. Change <span class="mono">TURN</span>.</h2>
+  <ul class="tight">
+    <li>Open <span class="mono">lab2a_first_flight.ipynb</span>. A real physics window opens</li>
+    <li>He walks for 12 seconds. Change <span class="mono">TURN</span>, run it again (<span class="mono">2</span> = left turn, <span class="mono">-2</span> = right arc)</li>
+  </ul>
+  <div class="panel warm" style="margin-top:30px"><p class="lead" style="margin:0"><strong>Predict first:</strong> at <span class="mono">TURN = 1.0</span>, does he curve and keep walking, or fall? Say it out loud.</p></div>
+  <p class="small" style="margin-top:20px">Laptop refuses the window? Use the fallback GIF cell.</p>
+  <aside class="notes">Let a few groups demo TURN = 2 (a left turn — positive is the left side here, because his fitted gait naturally arcs right) vs TURN = -2 (hugs the right arc). Point at the viewer: this is a real research tool, not a game. Under the hood: contact is solved every 2 ms (500 Hz) while commands go out at 50 Hz — the same rate as the real firmware. Fallback cell saves output/flight.gif (rendered in about 20 s) with a slow-mo replay.</aside>
+</section>
+
+<!-- 5 · Lab 2b dials -->
+<section class="slide lab">
+  <p class="kicker">Lab 2b · the five dials · 15 minutes</p>
+  <h2 style="margin-bottom:18px">Five dials. You turn them.</h2>
+  <table class="grid">
+    <tr><th style="width:230px">Dial</th><th>What it does</th><th class="num" style="width:210px">Starts at</th></tr>
+    <tr><td><strong>Step speed</strong></td><td>Seconds per full step cycle</td><td class="num">0.49 s</td></tr>
+    <tr><td><strong>Hip position</strong></td><td>Where the hips sit</td><td class="num">5°</td></tr>
+    <tr><td><strong>Crouch depth</strong></td><td>How bent the knees are</td><td class="num">−13°</td></tr>
+    <tr><td><strong>Stride size</strong></td><td>How far each leg swings</td><td class="num">9°</td></tr>
+    <tr><td><strong>Knee lift</strong></td><td>How high each foot rises</td><td class="num">11°</td></tr>
+  </table>
+  <p class="lead" style="margin-top:22px">Every challenge: <strong>predict → edit → run → look.</strong></p>
+  <aside class="notes">Notebook lab2b_five_dials.ipynb. Runner cell (no viewer) prints distance + fall flag. Edit the EDIT ME value, run, look. Behind the scenes the gait file holds 18 numbers = 7 dial numbers (period slot 0, hip neutral 1, knee neutral 2, hip swing 3+4, knee swing 7+8) + 4 reflexes (params 14–17: pitch/roll + their rates; wired to his inner ear, they're why the sim walks closed-loop) + 7 wave-shape numbers fitted by a computer search. Students never touch the reflexes or the shape numbers. Values in the table: 0.49 s, 0.086 rad (≈5°), −0.228 rad (≈−13°), 0.15 rad (≈9°), 0.19 rad (≈11°).</aside>
+</section>
+
+<!-- 6 · challenge 1 -->
+<section class="slide lab">
+  <p class="kicker">Lab 2b · challenge 1</p>
+  <h2 style="margin-bottom:18px">Double the stride</h2>
+  <pre class="code"><span class="k">STRIDE_FACTOR</span> = 2.0   <span class="c"># EDIT ME · 1.0 = normal strides</span></pre>
+  <div class="cols media top" style="grid-template-columns:1fr 420px;gap:50px;margin-top:22px">
+    <div>
+      <p class="lead" style="margin-bottom:14px;font-size:30px"><strong>Predict first:</strong> does double the swing mean double the distance?</p>
+      <div class="picks"><span class="pick">Twice as far</span><span class="pick">Face-plant</span></div>
+      <div class="panel warm step" style="margin-top:20px;padding:20px 26px"><p class="lead" style="margin:0;font-size:30px"><strong>He face-plants.</strong> Stride needs <em>timing</em>, not just size.</p></div>
+    </div>
+    <figure class="photo step">
+      <img data-src="assets/walk_faceplant.gif" width="512" height="384" alt="Duckbert face-planting in the simulator after his stride was doubled">
+    </figure>
+  </div>
+  <aside class="notes">Let the class predict first, then press →. The face-plant is the lesson: parameters interact. The GIF is the real Lab 2b challenge-1 run (falls at 0.79 s) — students reproduce it themselves. Under the hood: STRIDE_FACTOR multiplies the hip and knee swing slots (3, 4, 7, 8): hip swing 0.15 → 0.30 rad, knee swing 0.19 → 0.38 rad.</aside>
+</section>
+
+<!-- 7 · challenge 2 -->
+<section class="slide lab">
+  <p class="kicker">Lab 2b · challenge 2</p>
+  <h2 style="margin-bottom:18px">Crouch him deep</h2>
+  <pre class="code"><span class="k">CROUCH_ADD</span> = -0.35    <span class="c"># EDIT ME · 0 = normal · more negative = deeper</span></pre>
+  <div class="cols media top" style="grid-template-columns:1fr 420px;gap:50px;margin-top:22px">
+    <div>
+      <p class="lead" style="margin-bottom:14px;font-size:30px"><strong>Predict:</strong> the builder says a deep crouch made the <em>real</em> robot slower but sturdier.</p>
+      <div class="picks"><span class="pick">Sturdier</span><span class="pick">Folds</span></div>
+      <div class="panel warm step" style="margin-top:20px;padding:20px 26px"><p class="lead" style="margin:0;font-size:30px"><strong>He folds in half a second.</strong> The numbers only work near the pose they were tuned for.</p></div>
+    </div>
+    <figure class="photo step">
+      <img data-src="assets/walk_crouch.gif" width="512" height="384" alt="Duckbert face-planting when crouched in the simulator">
+    </figure>
+  </div>
+  <aside class="notes">Prediction slide — take votes before pressing →. Real-robot wisdom doesn't transfer for free: the fitted gait lives in a small valley of pose space. Sim-to-real cuts both ways — the gap runs in each direction. (walking-limits.md: the real robot did like the crouch.) Knee neutral −0.228 → −0.58 rad (−13° → −33°); falls at about 0.5 s.</aside>
+</section>
+
+<!-- 8 · challenge 3 -->
+<section class="slide lab">
+  <p class="kicker">Lab 2b · challenge 3</p>
+  <h2 style="margin-bottom:18px">Walk as fast as possible</h2>
+  <pre class="code"><span class="k">PERIOD_FACTOR</span> = 0.8   <span class="c"># EDIT ME · 1.0 = normal · smaller = faster steps</span></pre>
+  <p class="lead" style="margin-top:26px">12 seconds of sim. <strong>Distance is your score.</strong> Try 0.9, 0.8, 0.7.</p>
+  <div class="panel accent" style="margin-top:20px"><p class="lead" style="margin:0">Class record goes on the whiteboard. <strong>Beat his fitted walk: 0.95 m.</strong></p></div>
+  <aside class="notes">Whiteboard leaderboard. Keep tempo — 2–3 class attempts max, then move on. (×0.9 and ×0.8 are faster and survive — the sim gives ≈1.29 m at ×0.8; ×0.7 falls — the cliff is the lesson.)</aside>
+</section>
+
+<!-- 9 · Lab 2c -->
+<section class="slide lab">
+  <p class="kicker">Lab 2c · make him fall on purpose · 10 minutes</p>
+  <h2 style="margin-bottom:18px">Give him a shove</h2>
+  <pre class="code" style="font-size:22px"><span class="k">SHOVE</span> = 2.0     <span class="c"># EDIT ME · 2.0 = a nudge · 5.0 = a dropkick</span>
+result = run(gait_controller(load_gait()), seconds=12, shove=SHOVE)
+report(result, seconds=12)
+plot_gyro(result)       <span class="c"># what his inner ear felt</span></pre>
+  <div class="cols c3" style="margin-top:22px;gap:16px">
+    <div class="panel blue" style="padding:16px 22px"><p class="body" style="margin:0;font-size:25px"><strong>2.0</strong> a friend nudges his shoulder</p></div>
+    <div class="panel blue" style="padding:16px 22px"><p class="body" style="margin:0;font-size:25px"><strong>4.0</strong> he wobbles but survives</p></div>
+    <div class="panel warm" style="padding:16px 22px"><p class="body" style="margin:0;font-size:25px"><strong>5.0</strong> full dropkick</p></div>
+  </div>
+  <p class="lead" style="margin-top:20px"><strong>Find the cliff.</strong> How big a shove can he take?</p>
+  <aside class="notes">Lab 2c notebook. Same gait as Lab 2b, plus a shove at t = 2 s (units: rad/s, a spin, not a push). Prints SURVIVED / FELL + distance and saves output/gyro_trace.png. The gyro records imu_gyro + body height. Validated cliff: 4.0 survives, 5.0 falls at ≈2.6 s.</aside>
+</section>
+
+<!-- 10 · reading trace -->
+<section class="slide stage">
+  <p class="kicker">Lab 2c · reading the trace</p>
+  <h2 style="margin-bottom:22px">Rock, rock, rock. Shove. Chaos.</h2>
+  <div class="cols media" style="grid-template-columns:1fr 1fr 300px;gap:32px;margin-top:0;align-items:start">
+    <figure class="photo">
+      <img data-src="assets/shove_survive.gif" width="512" height="384" alt="Duckbert surviving a sideways shove">
+      <figcaption class="cap"><strong style="color:#7FE0B0">Shove 3</strong> · he survives</figcaption>
+    </figure>
+    <figure class="photo">
+      <img data-src="assets/shove_fall.gif" width="512" height="384" alt="Duckbert falling after a bigger shove">
+      <figcaption class="cap"><strong style="color:#FF9A93">Shove 5</strong> · he falls</figcaption>
+    </figure>
+    <div>
+      <div class="card" style="padding:12px 18px;margin-bottom:12px"><h3 style="margin:0;font-size:25px">Before</h3><p class="small" style="margin:0;font-size:20px">a clean side-to-side wave</p></div>
+      <div class="card" style="padding:12px 18px;margin-bottom:12px"><h3 style="margin:0;font-size:25px">The shove</h3><p class="small" style="margin:0;font-size:20px">a spike</p></div>
+      <div class="card" style="padding:12px 18px"><h3 style="margin:0;font-size:25px">After</h3><p class="small" style="margin:0;font-size:20px">chaos, or a new steady rock</p></div>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:26px">The robot's firmware decides from <strong>exactly this kind of signal</strong>.</p>
+  <aside class="notes">Have students describe the trace out loud before you do. His own rock peaks ±3.5 rad/s, so a 2.0 nudge hides inside the noise — the shove only reads on the chart from about 4 up. The pair brackets the survival limit (≈4): one wobbles back, one topples. Tie-back line lands Topic 6.</aside>
+</section>
+
+<!-- 11 · Lab 2d -->
+<section class="slide lab">
+  <p class="kicker">Lab 2d · bigger feet, easier life? · 8 minutes</p>
+  <h2 style="margin-bottom:18px">Clown shoes</h2>
+  <pre class="code"><span class="k">FOOT_LENGTH_MM</span> = 54    <span class="c"># EDIT ME · his real foot is 54</span>
+<span class="k">FOOT_WIDTH_MM</span>  = 41    <span class="c"># EDIT ME · his real foot is 41</span></pre>
+  <p class="lead" style="margin-top:24px">Make them <strong>110 × 70</strong>. Then run the shove that floored him in Lab 2c: <span class="mono">SHOVE = 5.0</span>.</p>
+  <div class="panel warm" style="margin-top:20px"><p class="body" style="margin:0"><strong>Predict:</strong> he walks normally, he survives but walks strangely, or he still falls? The picture won't change. Only the <strong>invisible physics boxes</strong> grow, because that's what the simulator stands on.</p></div>
+  <aside class="notes">The notebook builds a temporary copy of the robot model with your two numbers (the sole boxes are half-sizes in metres, but the dials are the full size in mm). Optional peek for older kids: open labs/my_robot.xml and find L_sole / R_sole — size ".027 .0205 .002" are the half-sizes. Honest footnote: visuals don't change — only physics boxes grow.</aside>
+</section>
+
+<!-- 12 · Lab 2d result -->
+<section class="slide stage">
+  <p class="kicker">Lab 2d · the result</p>
+  <h2 style="margin-bottom:20px">He survives everything. He stops walking.</h2>
+  <div class="cols media" style="grid-template-columns:1fr 1fr 360px;gap:32px;margin-top:0;align-items:start">
+    <figure class="photo">
+      <img data-src="assets/walk_baseline.gif" width="512" height="384" alt="Duckbert's normal fitted-gait walk">
+      <figcaption class="cap"><strong style="color:#fff">Real feet</strong> · 0.95 m in 12 s</figcaption>
+    </figure>
+    <figure class="photo step">
+      <img data-src="assets/clown_feet.gif" width="512" height="384" alt="Duckbert shuffling on oversized physics feet">
+      <figcaption class="cap"><strong style="color:var(--wb-accent-soft)">Clown feet</strong> · 0.30 m, on skis</figcaption>
+    </figure>
+    <div class="card step" style="padding:20px 24px">
+      <div class="stat-row" style="padding-top:0"><span class="k">Survives a shove of</span><span class="v">4 → 8+</span></div>
+      <div class="stat-row" style="border-bottom:0;padding-bottom:0"><span class="k">Walking distance</span><span class="v">−68%</span></div>
+    </div>
+  </div>
+  <div class="panel accent step" style="margin-top:20px;padding:20px 28px"><p class="lead" style="margin:0;font-size:30px"><strong>You can cheat balance with geometry. But then it isn't walking.</strong></p></div>
+  <aside class="notes">This is the moral slide of Lab 2. Let it breathe for a beat. Numbers from the recalibrated sim (mujoco 3.17): baseline survives shoves ≤4 and walks 0.95 m; clown feet (110 × 70 mm) survive ≥8 but distance collapses 0.95 → ≈0.30 m (−68%). Why the builder keeps the feet small and fights for every millimetre (walking-limits.md: curved "cradle" soles, ankle servos).</aside>
+</section>
+
+<!-- 13 · Lab 2e -->
+<section class="slide lab">
+  <p class="kicker">Lab 2e · model vs reality · 9 minutes</p>
+  <h2 style="margin-bottom:18px">Your robot vs the simulation</h2>
+  <div class="cols c2" style="gap:28px;margin-bottom:18px">
+    <div class="panel blue"><h3>What the code asked for</h3><p class="body" style="margin:0">A clean, smooth wave.</p></div>
+    <div class="panel warm"><h3>What the plastic servos did</h3><p class="body" style="margin:0">A late, short, jagged wave: loose gears, horns half a tooth off, his own weight dragging.</p></div>
+  </div>
+  <figure class="photo" style="margin:0">
+    <img src="assets/model_vs_reality_knee.png" alt="L_knee chart: the blue line the model asked for, the orange line the real servo did — arriving late and falling short" style="width:100%;margin:0 auto">
+  </figure>
+  <p class="small" style="margin-top:14px;font-size:22px">The <strong>L_knee</strong>, first 3 s. How big is the gap? Under <strong>0.05 rad</strong> is tight — this one averages <strong>0.31 rad</strong>: the servo is losing the plot. The full six-joint chart is one run away in the lab.</p>
+  <aside class="notes">Notebook lab2e_model_vs_reality.ipynb charts your newest control/logs/ recording (or the bundled demo_walk.csv — a synthetic demo that matches the model closely; use the EXTRA_LAG_DEG dial in the notebook to see what a real gap looks like). The chart shows the L_knee row: blue asked vs orange did, late and falling short. With a real recording the orange turns jagged — that is when "the servo is losing the plot" lands hardest. The builder debugged his real robot with exactly this trick. Let students describe the mismatch before explaining it — that's the exercise.</aside>
+</section>
+
+<!-- 14 · closing q -->
+<section class="slide section">
+  <p class="kicker">Lab 2 · closing question</p>
+  <div class="label">The model says one thing.<br>The robot does another.</div>
+  <div class="sub">So what does he actually compute 50 times a second to stay up?<br>
+  <span style="color:var(--wb-accent)">Answer: after the break.</span></div>
+</section>
+
+<!-- 15 · break 2 -->
+<section class="slide break">
+  <p class="kicker">Break</p>
+  <div class="mins">10 min</div>
+  <div class="what">Rest your brain cells before we open Duckbert's source code.<br>Back at 2:35.</div>
+  <aside class="notes">Break 2. Optional 5-min stretch mid-Lab-2 (~2:05) if the room was restless earlier.</aside>
+</section>
+
+<!-- 16 · section topic 6 -->
+<section class="slide section">
+  <p class="kicker">Topic 6 · 20 minutes</p>
+  <div class="num">06</div>
+  <div class="label">How he actually walks</div>
+  <div class="sub"><span class="chip">Level 3 · hand-written rules</span> &nbsp; One simple rule plus a sensor, repeated 50 times a second.</div>
+</section>
+
+<!-- 17 · the loop -->
+<section class="slide">
+  <p class="kicker">The loop · whiteboard style</p>
+  <h2>Sense → Think → Act, 50 times a second</h2>
+  <div class="cols c3" style="margin-top:6px">
+    <div class="card step"><h3>Sense</h3><p class="body" style="margin:0">The inner-ear gyro: <em>"which way am I falling?"</em></p></div>
+    <div class="card step"><h3>Think</h3><p class="body" style="margin:0">The firmware: <em>"which foot is free right now?"</em></p></div>
+    <div class="card hot step"><h3>Act</h3><p class="body" style="margin:0">His servo muscles pump the rock, like pumping a swing.</p></div>
+  </div>
+  <p class="lead step" style="margin-top:34px">Same three words as this morning. An <strong>actuator</strong> is the part that moves. He has six, one servo per leg joint.</p>
+  <aside class="notes">0–5m on the whiteboard. Mirror the shape of the gyro trace from Lab 2c. Sensor / decision / actuator = sense / think / act from Deck 1.</aside>
+</section>
+
+<!-- 18 · the rule -->
+<section class="slide">
+  <p class="kicker">The rule · step_control(), simplified</p>
+  <h2 style="margin-bottom:14px">When is a foot free to step?</h2>
+  <p class="lead" style="margin-bottom:14px;font-size:30px"><strong>Hands up:</strong> he's leaning onto his front foot. Which foot can move?</p>
+  <div class="panel blue step" style="margin-bottom:10px;padding:16px 26px"><p class="lead" style="margin:0;font-size:30px">He is leaning <strong>onto his front foot</strong> …</p></div>
+  <div class="panel blue step" style="margin-bottom:10px;padding:16px 26px"><p class="lead" style="margin:0;font-size:30px">… <strong>still moving</strong> that way …</p></div>
+  <div class="panel blue step" style="margin-bottom:10px;padding:16px 26px"><p class="lead" style="margin:0;font-size:30px">… and will <strong>still be there in a tenth of a second</strong>.</p></div>
+  <div class="panel accent step" style="padding:16px 26px"><p class="lead" style="margin:0;font-size:30px">So the back foot is free, and it <strong>steps</strong>. Then the rule fires on the other side.</p></div>
+  <aside class="notes">5–15m: take the hands-up vote first, then read the real step_control() together (firmware/duckbert_walk/duckbert_walk.ino) one condition per press. Emphasise: hand-written by a human — remember that for Topic 8.</aside>
+</section>
+
+<!-- 19 · hand written -->
+<section class="slide stage">
+  <p class="kicker">Where did the rule come from?</p>
+  <div class="big" style="margin-top:34px">A human watched him fall.<br>Then wrote it down.</div>
+  <p class="lead step" style="margin-top:44px;max-width:900px">No magic. No training. Someone stared at the falls until the pattern made sense.</p>
+  <div class="panel accent step" style="margin-top:20px;max-width:900px"><p class="lead" style="margin:0"><strong>Remember this.</strong> It matters in Topic 8.</p></div>
+  <aside class="notes">Plant the flag for the RL punchline later.</aside>
+</section>
+
+<!-- 20 · closed vs open -->
+<section class="slide">
+  <p class="kicker">Closed vs open loop</p>
+  <h2 style="margin-bottom:16px">Wind-up toy vs locked in</h2>
+  <div class="cols c2" style="gap:28px">
+    <div class="card"><h3>Open loop</h3><p class="body" style="margin:0">A wind-up toy. Play the moves blind. No sensor, no corrections.</p></div>
+    <div class="card"><h3>Closed loop</h3><p class="body" style="margin:0">Sense the tip, react 50 times a second. A thermostat. You, walking.</p></div>
+  </div>
+  <div class="panel warm step" style="margin-top:22px;padding:18px 26px"><p class="lead" style="margin:0;font-size:30px"><strong>Stand up. One foot.</strong> Eyes open, then closed. What changed?</p></div>
+  <div class="panel blue step" style="margin-top:14px;padding:18px 26px"><p class="body" style="margin:0;font-size:26px">Duckbert is <strong>closed</strong> side to side (roll, from the gyro) and <strong>open</strong> front to back (pitch, a pre-timed swing).</p></div>
+  <aside class="notes">15–20m. Do the stand-up test for real — 60 seconds. Audience check: which parts of YOU are closed loop? (Everything. That's the point.) Roll = side-to-side tip; pitch = front-to-back lean. The fitted sim gait also adds small pitch reflexes.</aside>
+</section>
+
+<!-- 21 · servo PD -->
+<section class="slide">
+  <p class="kicker">One level down</p>
+  <h2>Inside every servo: a spring and a shock absorber</h2>
+  <div class="cols c2" style="margin-top:4px;gap:28px">
+    <div class="card"><h3>The spring (P)</h3><p class="body" style="margin:0">Pulls the motor toward the target angle. The farther away, the harder it pulls.</p></div>
+    <div class="card hot"><h3>The shock absorber (D)</h3><p class="body" style="margin:0">Brakes the approach so it doesn't zoom past the target and bounce.</p></div>
+  </div>
+  <p class="lead" style="margin-top:34px">Duckbert commands <strong>targets</strong>. Each servo chases its own angle.</p>
+  <aside class="notes">Level 2 of the ladder, hiding inside every joint (an SG90 runs a tiny PD controller). Firmware says "hip → 0.15 rad"; the servo chip runs its own PD loop until the error ≈ 0. Same in MuJoCo: kp="1.2" (spring pull) and kv=".025" (shock-absorber brake). In Lab 3 you add a separate outer P-control loop on body roll. Sets up the Lab 3 PID bonus.</aside>
+</section>
+
+<!-- 22 · lab3 section -->
+<section class="slide section">
+  <p class="kicker">30 minutes · every group</p>
+  <div class="label">Lab 3 <span class="slash">/</span> Be the controller</div>
+  <div class="sub"><span class="chip">Levels 3 → 2 · his rule, your sensor</span> &nbsp; Run his rule blind. Then close the loop and feel what one line does.</div>
+</section>
+
+<!-- 23 · the rule cell -->
+<section class="slide lab">
+  <p class="kicker">Lab 3 · his rule, with the sensor off</p>
+  <h2 style="margin-bottom:18px">One dial. Set to zero.</h2>
+  <pre class="code" style="font-size:24px"><span class="k">ROLL_GAIN</span> = 0.0    <span class="c"># EDIT ME · 0 = blind · the sweet spot is NARROW</span>
+...
+lean = LS*s + LC*c - <span class="orange">ROLL_GAIN</span>*roll   <span class="c"># push back against the tip</span>
+...
+race(my_gait)</pre>
+  <div class="cols c2" style="margin-top:24px;gap:22px">
+    <div class="panel blue"><p class="body" style="margin:0"><strong>roll</strong> is how far he has tipped. <strong>0.4</strong> means a 10° tip makes the hips lean 4° back.</p></div>
+    <div class="panel"><p class="body" style="margin:0">Don't panic. The wave math around this line is <strong>already written</strong>. Your one job is the sensor line.</p></div>
+  </div>
+  <aside class="notes">Notebook lab3_race.ipynb, cell 3. The slide shows the one line they own; the notebook cell also contains the full my_gait function (def, wave math, return). Lab 3 loads his fitted wave numbers from my_gait.json (14 numbers: the five dials' seven plus the seven shape numbers — everything except the 4 fitted IMU reflex gains, which are stripped). Run it blind first: one attempt, read the verdict. ROLL_GAIN is yours to rebuild the sideways reflex.</aside>
+</section>
+
+<!-- 23b · inside the numbers -->
+<section class="slide lab">
+  <p class="kicker">Lab 3 · inside the numbers</p>
+  <h2 style="margin-bottom:12px">His gait is waves, stacked</h2>
+  <figure class="photo" style="margin:0">
+    <img src="assets/gait_waves.png" alt="Two charts: thin lines show the wave parts (a size wave, a timing wave, a double-time wave) and the thick line is the hip and knee command they add up to" style="width:100%;margin:0 auto">
+  </figure>
+  <p class="small" style="margin-top:12px;font-size:22px"><strong>Thin lines</strong> = wave parts. <strong>Thick line</strong> = the joint's command. <strong>Orange bands</strong> = the left foot is airborne — its knee lift clears the floor while the right leg carries. <strong>Fitted by a computer search.</strong></p>
+  <aside class="notes">The wave math from the previous slide, drawn. In lab 3 cell 3 these numbers are HS + HC (hip swing size and timing), H2S + H2C (hip double time), KS + KC and K2S + K2C (knee), plus LS + LC (lean) and SPLAY — lab 3 plots this exact picture live right after the rule. The fitted numbers came from a computer search: random recipes, scored by distance, best kept — the same try-score-keep loop the students run by hand.</aside>
+</section>
+
+<!-- 24 · race format -->
+<section class="slide lab">
+  <p class="kicker">Lab 3 · race format · 20 minutes</p>
+  <h2 style="margin-bottom:16px">Run it blind. Then close the loop.</h2>
+  <div class="cols c2" style="gap:24px">
+    <div class="card" style="padding:14px 18px;display:flex;gap:16px;align-items:center">
+      <img data-src="assets/blind_fall.gif" width="512" height="384" alt="Duckbert falling over with no sensor feedback" style="width:190px;height:142px;object-fit:cover;border-radius:8px;flex:none">
+      <div><h3 style="font-size:26px;margin:0 0 4px">0 · blind</h3><p class="body" style="margin:0;font-size:22px">No sensor. Falls at <strong>5.5 s</strong>.</p></div>
+    </div>
+    <div class="card" style="padding:14px 18px;display:flex;gap:16px;align-items:center">
+      <img data-src="assets/overgain_chaos.gif" width="512" height="384" alt="Duckbert shaking himself over and falling with an over-tuned gain" style="width:190px;height:142px;object-fit:cover;border-radius:8px;flex:none">
+      <div><h3 style="font-size:26px;margin:0 0 4px">0.7 · too much</h3><p class="body" style="margin:0;font-size:22px">Over-corrects. Shakes himself onto the floor.</p></div>
+    </div>
+  </div>
+  <div class="panel accent" style="margin-top:20px;padding:18px 26px"><p class="lead" style="margin:0;font-size:30px"><strong>Find the narrow band in the middle.</strong> Target: <strong>0.95 m</strong>, his own fitted walk. 3–4 attempts per group.</p></div>
+  <div class="panel reveal" style="margin-top:16px;padding:14px 24px;display:flex;gap:24px;align-items:baseline"><strong style="font-size:24px">Peek late:</strong><span class="mono" style="font-size:26px">ROLL_GAIN = 0.4</span><span class="body" style="font-size:24px">≈ 0.9 m, survived</span></div>
+  <aside class="notes">Attempts are cheap, resets are one click. Don't reveal the reference until groups have tried — click the blurred panel (or R) to unblur. One gain band walks well (≈0.4 on mujoco 3.17) — the narrowness IS the lesson. The GIFs start from frame 0 when you arrive. Fast groups: the bonus slide (re-time the wave) and, for 15–17s, the hard mode on the next slides.</aside>
+</section>
+
+<!-- 25 · live leaderboard -->
+<section class="slide lab">
+  <p class="kicker">Lab 3 · live leaderboard</p>
+  <h2 style="margin-bottom:18px">Best distance in 12 seconds</h2>
+  <table class="grid">
+    <tr><th>Group</th><th>Best distance (m)</th><th>Fell after (s)</th><th>Notes</th></tr>
+    <tr><td class="num" contenteditable="true">1</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+    <tr><td class="num" contenteditable="true">2</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+    <tr><td class="num" contenteditable="true">3</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+    <tr><td class="num"><strong>★</strong></td><td contenteditable="true"><strong>Target: 0.95 m</strong></td><td contenteditable="true"></td><td contenteditable="true">winner runs for real</td></tr>
+  </table>
+  <p class="lead" style="margin-top:22px">Every attempt counts. Especially the face-plants.</p>
+  <aside class="notes">Instructor types results as attempts land (or scribes on the whiteboard — this slide is the tidy version for the recap). Cells are editable in the browser. Reference for your eyes only: ROLL_GAIN 0.4 ≈ 0.9 m; bonus period ×0.85 + 0.4 ≈ 1.0 m (mujoco 3.17).</aside>
+</section>
+
+<!-- 26 · bonus re-time -->
+<section class="slide lab">
+  <p class="kicker">Bonus · fast groups</p>
+  <h2 style="margin-bottom:18px">Re-time the wave</h2>
+  <pre class="code"><span class="k">P_FACTOR</span> = 0.85    <span class="c"># try 0.9, 0.85, 0.8 ... 0.7 falls!</span>
+race(my_gait_fast)</pre>
+  <div class="panel blue" style="margin-top:22px"><p class="body" style="margin:0">Same sensor line, a slightly faster wave. The two <strong>interact</strong>, so retune the gain after re-timing. Best combo so far: <strong>about 1.0 m</strong>.</p></div>
+  <div class="panel warm" style="margin-top:14px"><p class="body" style="margin:0"><strong>Ages 15–17, hard mode:</strong> add a brake against tipping speed, <span class="mono">ROLL_RATE_GAIN</span>, and a front-to-back <span class="mono">PITCH_GAIN</span>.</p></div>
+  <aside class="notes">Validated: P*0.85 + GAIN 0.4 ≈ 0.98 m (vs 0.89 plain, on mujoco 3.17). P*0.7 falls. The lesson: parameters interact — optimization (level 4) and feedback (level 2) aren't rivals, they stack. Industry stacks them too. Hard mode: a D-term ROLL_RATE_GAIN on gyro_roll (a shock-absorber brake against tipping speed) plus PITCH_GAIN.</aside>
+</section>
+
+<!-- 27 · winner runs real -->
+<section class="slide stage">
+  <p class="kicker">The last 10 minutes</p>
+  <h2>The winner runs for real</h2>
+  <ul class="tight">
+    <li>The winning setting goes onto his real firmware, <strong>through the USB cable</strong></li>
+    <li>Same 12 seconds, on the mat, everyone watching</li>
+  </ul>
+  <div class="card hot step" style="margin-top:36px"><p class="lead" style="margin:0"><strong>Walks or falls, the lesson lands.</strong> Hand-tuning barely worked in a perfect simulator, and reality is messier than the simulator.</p></div>
+  <aside class="notes">The winning gain is mapped onto the firmware's IMU feedback scaling (I / F serial commands) by the instructor — see the serial card. This is the transfer test: how well does tuning done in simulation hold up on real hardware? race() internals (instructor only): loads robot.xml, resets neutral_stance keyframe, 50 Hz, clamps to ctrlrange, reports qpos[0] and falls at qpos[2] &lt; 0.06. Decoder if asked: IMU = his inner-ear gyro chip; over serial = over the USB cable.</aside>
+</section>
+
+<!-- 28 · break 3 -->
+<section class="slide break">
+  <p class="kicker">Break</p>
+  <div class="mins">10 min</div>
+  <div class="what">Last break. Next: how AI learns to walk by failing 10,000,000 times.<br>Back at 3:35.</div>
+  <aside class="notes">Break 3. Then Topic 8 closes the day.</aside>
+</section>
+
+<!-- 29 · bridge -->
+<section class="slide section">
+  <p class="kicker">Topic 8 · 15 minutes</p>
+  <div class="label">Hand-tuning barely worked.</div>
+  <div class="sub"><span class="chip">Level 5 · up next</span> &nbsp; So researchers made robots <span style="color:var(--wb-accent)">teach themselves</span>.</div>
+</section>
+
+<script src="present.js"></script>
+</body>
+</html>

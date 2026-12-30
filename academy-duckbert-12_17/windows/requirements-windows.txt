@@ -1,0 +1,16 @@
+# Windows-only lab environment.
+# The USB bundle contains one resolved wheel for every package below; the
+# installer uses --no-index --find-links, so no compiler or network is needed.
+# Keep MuJoCo at the version validated by the course (see the internal labs roadmap).
+
+mujoco==3.17.0
+matplotlib>=3.8
+jupyterlab>=4.2
+ipykernel>=6
+pyserial>=3.5
+windows-curses>=2.4.2
+pillow>=10
+# MuJoCo's Windows DLL needs MSVCP140/ATOMIC_WAIT. This wheel puts the
+# Microsoft VC++ runtime DLLs inside the venv, so no system-wide redistributable
+# install (and no admin rights) are needed.
+msvc-runtime>=14.51

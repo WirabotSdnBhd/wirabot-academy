@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duckbert 1 — Meet the Machines</title>
+<link rel="stylesheet" href="wirabot.css">
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="slide stage">
+  <p class="kicker">Wirabot robotics module · ages 12–17 · 4 hours</p>
+  <h1 class="title">Build a<br>Walking Robot</h1>
+  <p class="lead" style="max-width:660px">One tiny biped. Six of the cheapest servos you can buy. Today you learn how he walks, then you break him and rewrite his brain.</p>
+  <img class="mascot" src="assets/duckbert.png" alt="Duckbert robot render">
+  <aside class="notes">Welcome. Groups of 3–4, one robot + one laptop per group. 4 hours incl. 3×10 min breaks. MuJoCo runs on laptop CPUs — every lab is local; only RL training needs GPUs, which is why RL is a demo.
+Tip for the whole day: dark slides = eyes up (watch, vote, listen); light slides with an orange edge = laptops open. → shows the next build step before moving on; R reveals everything; T starts a 30 s timer with music (sound on!); T again ends it early with a gong, and once more hides it.</aside>
+</section>
+
+<!-- 2 · warm-up -->
+<section class="slide">
+  <p class="kicker">A short history · warm-up</p>
+  <h2>Robot or not? Hands up.</h2>
+  <div class="cols c3" style="margin-top:6px">
+    <div class="card"><h3 style="font-size:38px">A thermostat</h3><p class="body step" style="margin:10px 0 0"><span class="result bad">Not quite</span><br><span style="display:block;margin-top:10px">It senses and acts. But it never decides anything.</span></p></div>
+    <div class="card"><h3 style="font-size:38px">An RC car</h3><p class="body step" style="margin:10px 0 0"><span class="result bad">No</span><br><span style="display:block;margin-top:10px">It moves, but you are the brain.</span></p></div>
+    <div class="card"><h3 style="font-size:38px">A Roomba</h3><p class="body step" style="margin:10px 0 0"><span class="result ok">Yes</span><br><span style="display:block;margin-top:10px">It senses the room, decides, and drives itself.</span></p></div>
+  </div>
+  <div class="panel accent step" style="margin-top:36px">
+    <p class="lead" style="margin:0"><strong>Sense → Think → Act.</strong> If all three happen on the machine itself, it's a robot.</p>
+  </div>
+  <aside class="notes">0–2m warm-up. Take a show of hands for each card BEFORE pressing → to reveal the verdict. Land on sense → think → act. Don't over-define; the point is the loop.</aside>
+</section>
+
+<!-- 3 · your day at a glance -->
+<section class="slide">
+  <p class="kicker">Your day · four moves</p>
+  <h2>What you're about to do</h2>
+  <div class="cols c4" style="margin-top:6px;gap:20px">
+    <div class="card" style="padding:20px 22px"><div style="font-size:64px;font-weight:800;color:var(--wb-accent);line-height:1">1</div><h3 style="margin-top:6px;font-size:34px">Drive him</h3><p class="body" style="margin:0;font-size:24px">Browser sim, then the real robot on the mat</p></div>
+    <div class="card" style="padding:20px 22px"><div style="font-size:64px;font-weight:800;color:var(--wb-accent);line-height:1">2</div><h3 style="margin-top:6px;font-size:34px">Break him</h3><p class="body" style="margin:0;font-size:24px">A physics engine, on your own laptops</p></div>
+    <div class="card" style="padding:20px 22px"><div style="font-size:64px;font-weight:800;color:var(--wb-accent);line-height:1">3</div><h3 style="margin-top:6px;font-size:34px">Write his brain</h3><p class="body" style="margin:0;font-size:24px">Your own walking rule. Race the class.</p></div>
+    <div class="card hot" style="padding:20px 22px"><div style="font-size:64px;font-weight:800;color:#fff;line-height:1">4</div><h3 style="margin-top:6px;font-size:34px">Watch him learn</h3><p class="body" style="margin:0;font-size:24px">How robots teach themselves to walk</p></div>
+  </div>
+  <p class="lead" style="margin-top:40px">Four hours. Three labs. Breaks at 1:00, 2:25 and 3:25.</p>
+  <aside class="notes">30-second beat. Point at each card — by the end of the day every card is something they personally did. This slide is the promise; the five-levels ladder (Topic 4) is how it maps to real robotics history. Back from breaks at 1:10, 2:35 and 3:35.</aside>
+</section>
+
+<!-- 4 · section -->
+<section class="slide section">
+  <p class="kicker">Topic 1 · history</p>
+  <div class="num">01</div>
+  <div class="label">A short history <span class="slash">/</span> of robots</div>
+  <div class="sub">Sixty years in five slides. Then the punchline.</div>
+</section>
+
+<!-- 5 · unimate -->
+<section class="slide">
+  <p class="kicker">1961</p>
+  <div class="cols media" style="grid-template-columns:1.1fr .9fr">
+    <div>
+      <h2>Unimate, the first factory robot</h2>
+      <ul class="tight">
+        <li>It unloaded red-hot metal parts, all day, every day</li>
+        <li>No senses. It replayed the same moves, <strong>blind</strong></li>
+      </ul>
+      <p class="chip" style="margin:24px 0 0">Open loop = blind replay</p>
+    </div>
+    <figure class="photo">
+      <img src="assets/unimate.jpeg" alt="Unimate prototype with its creators, 1961">
+      <figcaption class="cap">Unimate, New Jersey, 1961</figcaption>
+    </figure>
+  </div>
+  <aside class="notes">2–7m whistle-stop tour, one slide each. Keep it moving. "Open loop" = no sensors, no corrections — like an NPC running a script. Photo: Wikimedia Commons.</aside>
+</section>
+
+<!-- 6 · rovers -->
+<section class="slide">
+  <p class="kicker">1997 to today</p>
+  <div class="cols media" style="grid-template-columns:1.05fr .95fr">
+    <div>
+      <h2>Mars rovers leave the lab</h2>
+      <ul class="tight">
+        <li>A signal takes minutes to reach Mars</li>
+        <li>So the rover must <strong>decide on its own</strong></li>
+      </ul>
+      <p class="chip" style="margin:24px 0 0">Sense → think → act, on board</p>
+    </div>
+    <figure class="photo">
+      <img src="assets/all_mars_rovers2.jpeg" alt="Size and generation comparison of all Mars rovers">
+      <figcaption class="cap">Five rover generations · NASA/JPL</figcaption>
+    </figure>
+  </div>
+  <aside class="notes">Emphasise autonomy forced by light-delay: the robot thinks on board. Point along the evolution: Sojourner, Spirit, Opportunity, Curiosity, Perseverance — each generation bigger, smarter, more independent.</aside>
+</section>
+
+<!-- 7 · robot vacuums -->
+<section class="slide">
+  <p class="kicker">2001 to today</p>
+  <h2 style="margin-bottom:14px">Robot vacuums: 20 years of upgrades</h2>
+  <div class="strip five">
+    <div class="cell">
+      <img src="assets/vac_trilobite_2001.jpg" alt="Electrolux Trilobite 2.0 robot vacuum">
+      <div class="year">2001</div><div class="name">Trilobite</div>
+      <div class="what">Wanders blind</div>
+    </div>
+    <div class="cell">
+      <img src="assets/vac_roomba_2002.jpg" alt="Original first-generation iRobot Roomba">
+      <div class="year">2002</div><div class="name">Roomba</div>
+      <div class="what">Bump sensors and simple rules</div>
+    </div>
+    <div class="cell">
+      <img src="assets/vac_neato_lidar_2010.jpg" alt="Neato XV-11 robot vacuum with laser turret">
+      <div class="year">2010</div><div class="name">Neato</div>
+      <div class="what">A laser scanner maps the room</div>
+    </div>
+    <div class="cell">
+      <img src="assets/vac_xiaomi_lidar_2016.jpg" alt="Xiaomi Mi Robot vacuum with LiDAR turret">
+      <div class="year">2016</div><div class="name">Xiaomi</div>
+      <div class="what">Laser mapping for everyone</div>
+    </div>
+    <div class="cell">
+      <img src="assets/vac_roborock_2023.jpg" alt="Roborock Q8 Max+ with self-emptying station" style="object-position:50% 72%">
+      <div class="year">2023</div><div class="name">Roborock</div>
+      <div class="what">Empties itself, dodges obstacles</div>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:26px;font-size:30px">Same loop, quietly, in your living room: <strong>sense → think → act</strong>.</p>
+  <aside class="notes">Point: robotics isn't only factories and space — it got domestic. Walk the strip left to right: blind (Electrolux Trilobite) → bump rules (Roomba) → maps the room (Neato XV-11, first affordable LiDAR) → mapping for everyone (Xiaomi Mi Robot) → self-maintaining (Roborock Q8 Max+, self-emptying, obstacle AI, mopping). Photos: Wikimedia Commons (CC BY / CC BY-SA / CC0).</aside>
+</section>
+
+<!-- 8 · humanoids -->
+<section class="slide">
+  <p class="kicker">2013 to today</p>
+  <h2 style="margin-bottom:14px">Atlas, Spot and the new humanoids</h2>
+  <div class="strip three">
+    <div class="cell">
+      <img src="assets/atlas_2013.jpg" alt="Boston Dynamics Atlas humanoid, 2013" style="object-position:50% 12%">
+      <div class="year">Atlas</div><div class="what">Hydraulic humanoid. Later versions do backflips.</div>
+    </div>
+    <div class="cell">
+      <img src="assets/spot.jpg" alt="Boston Dynamics Spot quadruped">
+      <div class="year">Spot, 2016</div><div class="what">Four legs. Works in factories and rescues.</div>
+    </div>
+    <div class="cell">
+      <img src="assets/unitree_g1.jpg" alt="Unitree G1 humanoid robot" style="object-position:50% 24%">
+      <div class="year">Unitree G1, 2024</div><div class="what">A walking humanoid at a fraction of the price.</div>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:22px;font-size:36px"><strong>Walking finally looks… easy?</strong></p>
+  <aside class="notes">Tease: it looks easy in the videos. It is not. Next slide says why. Close the tour: same three-part loop everywhere — warehouse arms, sidewalk delivery robots, drones — all sense → think → act. Photos: Wikimedia Commons.</aside>
+</section>
+
+<!-- 9 · punchline -->
+<section class="slide stage">
+  <p class="kicker">The 60-year punchline</p>
+  <h2 style="margin-bottom:20px">Robots had one weakness</h2>
+  <div class="cols media" style="grid-template-columns:.85fr 1.15fr;gap:56px;margin-top:0">
+    <div class="meme-card">
+      <div class="meme-top">One tiny nudge.</div>
+      <img data-src="assets/shove_fall.gif" width="512" height="384" alt="Duckbert toppling over after a nudge">
+      <div class="meme-bot">Every step is a controlled fall.</div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:26px"><h3>Great at</h3><p class="lead" style="margin:0">The same move a million times.<br>Welding. Picking. Placing.</p></div>
+      <div class="card hot"><h3>Terrible at</h3><p class="lead" style="margin:0">Legs. One small wobble and he's on the floor.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Show 20s of classic humanoid fail compilation, then Duckbert walking. The GIF starts from frame 0 when you arrive. Leave the question hanging: he has no ankles — how is this possible? Hold that thought. (Next slide: take the bet.)</aside>
+</section>
+
+<!-- 10 · bet: no ankles -->
+<section class="slide stage">
+  <p class="kicker">Place your bets</p>
+  <h2 style="margin-bottom:22px">No ankles. Can he walk?</h2>
+  <div class="cols media" style="grid-template-columns:.95fr 1.05fr;gap:50px;margin-top:0">
+    <div>
+      <p class="lead" style="margin:0 0 20px">Thumbs up or thumbs down. Hold it up.</p>
+      <div class="bet" style="grid-template-columns:1fr;gap:16px">
+        <div class="opt a" style="padding:16px 24px;font-size:42px">He walks</div>
+        <div class="opt b" style="padding:16px 24px;font-size:42px">He falls</div>
+      </div>
+      <p class="result ok step" style="margin:26px 0 0;font-size:34px">He walks. Now we open him up.</p>
+    </div>
+    <figure class="photo step">
+      <img data-src="assets/walk_baseline.gif" width="512" height="384" alt="Duckbert walking in the simulator">
+    </figure>
+  </div>
+  <aside class="notes">Make everyone commit: thumbs up = walks, thumbs down = falls. Count the room out loud. Then press → — the walking GIF starts from the first frame. Hold the question, then move on to the anatomy block ("we open him up").</aside>
+</section>
+
+<!-- 11 · section anatomy -->
+<section class="slide section">
+  <p class="kicker">Topic 2 · meet Duckbert</p>
+  <div class="num">02</div>
+  <div class="label">Anatomy <span class="slash">/</span> of a robot</div>
+  <div class="sub">Every abstract robot word maps to a thing you can touch.</div>
+</section>
+
+<!-- 12 · safety before passing -->
+<section class="slide stage">
+  <p class="kicker">Before he changes hands</p>
+  <h2>Three rules for touching Duckbert</h2>
+  <div class="cols c3" style="margin-top:10px">
+    <div class="card"><div style="font-size:64px;font-weight:800;color:var(--wb-accent);line-height:1">1</div><h3 style="font-size:36px;margin-top:6px">Power off</h3><p class="body" style="margin:0">Switch him off before he's passed. Wait for the screen to go dark.</p></div>
+    <div class="card"><div style="font-size:64px;font-weight:800;color:var(--wb-accent);line-height:1">2</div><h3 style="font-size:36px;margin-top:6px">Fingers clear</h3><p class="body" style="margin:0">Keep them out of the hip and knee joints. They pinch.</p></div>
+    <div class="card hot"><div style="font-size:64px;font-weight:800;color:#fff;line-height:1">3</div><h3 style="font-size:36px;margin-top:6px">Buzz or hot? Stop.</h3><p class="body" style="margin:0">Let go, tell me. Never force a joint.</p></div>
+  </div>
+  <aside class="notes">3-minute safety briefing (handouts/safety-and-crash-kit.md has the full 5-rule version). Say it BEFORE the robot leaves your hands. Switch power OFF before passing him around, keep fingers clear of hip/knee linkages, and stop if a servo feels hot or buzzes.</aside>
+</section>
+
+<!-- 13 · anatomy map -->
+<section class="slide">
+  <p class="kicker">Pass him around</p>
+  <h2 style="margin-bottom:22px">Duckbert's body plan</h2>
+  <div class="cols media" style="grid-template-columns:330px 1fr;gap:44px;align-items:start">
+    <figure class="photo">
+      <img src="assets/duckbert.png" alt="Duckbert, a small 3D-printed bipedal robot" width="332" height="332">
+    </figure>
+    <div class="parts">
+      <div class="part"><b>Muscles</b><i>6 servo motors</i><span>$2 plastic-gear motors</span></div>
+      <div class="part"><b>Brain</b><i>ESP32-C3 chip</i><span>decides 50 times a second</span></div>
+      <div class="part"><b>Inner ear</b><i>gyro chip</i><span>"which way am I falling?"</span></div>
+      <div class="part"><b>Face</b><i>tiny OLED screen</i><span>status and moods</span></div>
+      <div class="part"><b>Skeleton</b><i>3D-printed frame</i><span>about 200 g of plastic</span></div>
+      <div class="part warm"><b>Food</b><i>drone battery</i><span>7.4 V stepped down to 5 V</span></div>
+    </div>
+  </div>
+  <aside class="notes">0–6m parts tour on a real robot, passed around. Part names: 6 × SG90 servos · ESP32-C3 · MPU-6050 gyro (50 Hz tip-detector) · SH1106 OLED · PLA frame · 2S LiPo + 5 V buck (Mini560). Show printed parts + CAD on screen (duckbert/print, duckbert/cad/v1.3). Power detail lives in course power/power.md. Remind them of the three rules.</aside>
+</section>
+
+<!-- 14 · live walk -->
+<section class="slide">
+  <p class="kicker">Live on the floor</p>
+  <h2 style="margin-bottom:18px">The walk, in three beats</h2>
+  <div class="cols media" style="grid-template-columns:1fr 1fr;gap:44px;align-items:start">
+    <div>
+      <figure class="photo">
+        <img data-src="assets/walk_baseline.gif" width="512" height="384" alt="Duckbert walking in the MuJoCo simulator">
+      </figure>
+      <p class="lead" style="margin:22px 0 0;font-size:28px">About four steps a second, <strong>forever</strong>.</p>
+    </div>
+    <div class="compact">
+      <div class="panel blue step" style="margin-bottom:12px"><h3>1 · Rock</h3><p class="body">Hips rock him onto one foot. The gyro feels the lean.</p></div>
+      <div class="panel blue step" style="margin-bottom:12px"><h3>2 · Free</h3><p class="body">The other foot lifts. It has no job for a moment.</p></div>
+      <div class="panel blue step"><h3>3 · Step</h3><p class="body">That foot swings forward and catches him.</p></div>
+    </div>
+  </div>
+  <aside class="notes">6–12m live walk on the floor. Point at the rock, the free foot, the step, in real time — the GIF is the same gait they'll drive in the browser sim (Lab 1) and break in Lab 2. Rock → free → step ≈ two full gait cycles (four steps) a second.</aside>
+</section>
+
+<!-- 15 · no ankle problem -->
+<section class="slide stage">
+  <p class="kicker">Why walking is hard</p>
+  <h2>He has 3 millimetres to spare</h2>
+  <div class="cols c2" style="grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;margin-top:6px">
+    <div>
+      <div class="big-stat" style="font-size:170px;margin:0">&lt; 3 mm</div>
+      <p class="lead" style="margin:0 0 14px"><strong>That's his whole balance budget.</strong> Thinner than a coin.</p>
+      <p class="body" style="margin:0;color:var(--wb-on-dark-soft)">Tilting his hips sideways moves his balance point less than 3 mm. And he has no ankles.</p>
+    </div>
+    <div class="card">
+      <h3>Duckbert's stats</h3>
+      <div class="stat-list">
+        <div class="stat-row"><span class="k">Ankles</span><span class="v">0, removed</span></div>
+        <div class="stat-row"><span class="k">Hip roll</span><span class="v">sideways hip tilt</span></div>
+        <div class="stat-row"><span class="k">Balance point</span><span class="v">centre of mass</span></div>
+        <div class="stat-row"><span class="k">Balance budget</span><span class="v">&lt; 3 mm</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">12–17m, told as a story. Source: duckbert/docs/walking-limits.md. This number explains every face-plant they'll see today. "Hip roll" = tilting the hips sideways; "centre of mass" = the balance point.</aside>
+</section>
+
+<!-- 16 · printed + open source -->
+<section class="slide">
+  <p class="kicker">How he was born</p>
+  <div class="cols media" style="grid-template-columns:1.05fr .95fr">
+    <div>
+      <h2>Printed. Open source.</h2>
+      <ul class="tight">
+        <li>Every part came off a <strong>hobby 3D printer</strong>: about 200 g of plastic</li>
+        <li>The same tech prints rocket parts and surgical implants</li>
+        <li>The whole robot is <strong>public</strong>, including the walking rule</li>
+      </ul>
+      <div class="panel warm" style="margin-top:26px;padding:20px 26px"><p class="lead" style="margin:0;font-size:30px">Later today you <strong>break that rule</strong>. Then you rewrite it.</p></div>
+    </div>
+    <figure class="photo">
+      <img src="assets/print_parts.jpg" alt="Duckbert's 3D-printed frame parts, fresh off the printer">
+      <figcaption class="cap">All of Duckbert, one hobby printer</figcaption>
+    </figure>
+  </div>
+  <aside class="notes">17–20m. Pass the printed parts around if you have spares. No deep dive on printing. Open source: mechanics, electronics, firmware, simulation — one public repository. This promise sets up Lab 2 and Lab 3.</aside>
+</section>
+
+<!-- 17 · lab 1 section -->
+<section class="slide section">
+  <p class="kicker">30 minutes · every group</p>
+  <div class="label">Lab 1 <span class="slash">/</span> Drive him</div>
+  <div class="sub">Zero code. Everyone touches the robot in the first hour.</div>
+</section>
+
+<!-- 18 · lab1 rules -->
+<section class="slide lab">
+  <p class="kicker">Lab 1 · how it runs</p>
+  <h2>Sim first, mat second</h2>
+  <div class="cols c2" style="margin-top:6px;gap:32px">
+    <div class="card"><h3>Stage A · browser sim</h3><p class="body" style="margin:0">All groups at once, on your own laptop. Safe: nobody falls off a table.</p></div>
+    <div class="card hot"><h3>Stage B · real robot</h3><p class="body" style="margin:0">One group at a time on the foam mat. Everyone else spots and watches the feet.</p></div>
+  </div>
+  <p class="lead" style="margin-top:44px">No terminal needed. Double-click <strong>Start Lab 1</strong> on the desktop. It finds the robot for you.</p>
+  <aside class="notes">Wi-Fi vs USB: repo recommends USB for walking (radio shares the 5 V rail). Plan assumes Wi-Fi works — tested before class. Fallback: USB for walking runs. The launcher starts duckbert_web.py and finds the robot by USB or at duckbert.local; terminal fans can still run python3 control/duckbert_web.py. Mat rules are on the real-robot ritual slide.</aside>
+</section>
+
+<!-- 19 · browser sim -->
+<section class="slide lab">
+  <p class="kicker">Stage A · 10 minutes</p>
+  <h2>The browser simulator</h2>
+  <div class="cols media" style="grid-template-columns:1.25fr .75fr;align-items:start">
+    <div>
+      <ul class="tight">
+        <li>Open the drive page. The sim loads in the browser</li>
+        <li><span class="mono">W A S D</span> or arrows to walk and turn. <span class="mono">Space</span> pauses</li>
+        <li>A phone works as a controller too</li>
+      </ul>
+      <div class="panel warm" style="margin-top:26px;padding:20px 26px"><p class="body" style="margin:0"><strong>Write one bet:</strong> what will the sim get wrong? We check after the real run.</p></div>
+    </div>
+    <figure class="photo" style="text-align:center">
+      <img src="assets/sim_qr.png" alt="QR code linking to the Duckbert browser simulator" style="width:78%;margin:4px auto 0" width="370" height="370">
+      <figcaption class="cap" style="text-align:center">Scan, or type<br><span class="mono" style="font-size:.78em">thinking0things.github.io/duckbert</span></figcaption>
+    </figure>
+  </div>
+  <aside class="notes">0–10m. Same gait numbers and the same MuJoCo physics model as our laptop simulator — a close digital twin of the robot on the mat. Needs the GitHub Pages URL (cross-origin isolation for threaded WASM) or locally served dist/. Chromium/Firefox. Offline fallback: the Windows kit's Start Browser Sim launcher. The bet gives the debrief question ("was the sim the same as the real walk?") a stake.</aside>
+</section>
+
+<!-- 20 · real robot ritual -->
+<section class="slide lab">
+  <p class="kicker">Stage B · 15 minutes · one group on the mat</p>
+  <h2 style="margin-bottom:18px">The real-robot ritual</h2>
+  <div class="ritual">
+    <div class="card"><span class="n">1</span><span class="w">Wake</span></div>
+    <div class="card"><span class="n">2</span><span class="w">Hold ▲</span></div>
+    <div class="card"><span class="n">3</span><span class="w">Walk</span></div>
+    <div class="card"><span class="n">4</span><span class="w">Turn ⟲ ⟳</span></div>
+    <div class="card hot"><span class="n" style="color:#fff">5</span><span class="w" style="color:#fff">Stop</span></div>
+  </div>
+  <div class="cols c2" style="margin-top:26px;gap:22px">
+    <div class="panel warm" style="padding:18px 24px"><h3>Mat rules</h3><p class="body" style="margin:0;font-size:24px">He falls on purpose. Don't catch him.<br>One driver at a time.<br>Battery trouble? Don't touch. Call me.</p></div>
+    <div class="panel blue" style="padding:18px 24px"><h3>Waiting your turn?</h3><p class="body" style="margin:0;font-size:24px">Back in the browser sim: cause three falls, make one turn, write down what you changed.</p></div>
+  </div>
+  <p class="small" style="margin-top:14px;font-size:20px">Fast finishers unlock push-ups and the dance. Falls are data, not failure.</p>
+  <aside class="notes">10–25m. Foam mat, towels or chocks. Others spotting: watch the rock — it previews Topic 6. Swollen, punctured or wet pack: nobody touches it, call the instructor (procedure in power/power.md). If you have two robots, run two mats in parallel. The "waiting your turn" sim challenge is what stops two thirds of the room sitting idle.</aside>
+</section>
+
+<!-- 21 · record -->
+<section class="slide lab">
+  <p class="kicker">Do not skip this</p>
+  <h2>Hit <span class="orange">● record</span> during one run</h2>
+  <ul class="tight">
+    <li>It saves <strong>every joint angle and the gyro</strong>, 50 times a second, to a file</li>
+    <li>Keep that file. <strong>Lab 2e charts it</strong> against the simulation</li>
+  </ul>
+  <div class="panel warm" style="margin-top:30px">
+    <p class="lead" style="margin:0">That file is your group's experiment data. Scientists keep their data.</p>
+  </div>
+  <aside class="notes">Each group must produce one recording: a CSV in control/logs/. The Lab 2e notebook lists recordings and charts the newest.</aside>
+</section>
+
+<!-- 22 · debrief -->
+<section class="slide">
+  <p class="kicker">Debrief · 5 minutes</p>
+  <h2>What surprised you?</h2>
+  <div class="cols c2" style="margin-top:6px">
+    <div class="card"><h3>Where did he fall?</h3><p class="body" style="margin:0">What was he doing right before?</p></div>
+    <div class="card"><h3>Sim vs real</h3><p class="body" style="margin:0">Was the sim's walk the same as the real one? Check your bet.</p></div>
+  </div>
+  <p class="lead" style="margin-top:36px">Every fall you saw gets explained in <strong>Topic 6</strong>: how he actually walks.</p>
+  <aside class="notes">25–30m. Collect fall stories on the whiteboard; they feed the Topic 6 debrief.</aside>
+</section>
+
+<!-- 23 · break 1 -->
+<section class="slide break">
+  <p class="kicker">Break</p>
+  <div class="mins">10 min</div>
+  <div class="what">Stretch. Hydrate. Duckbert's servos are cooling down too.<br>Back at 1:10.</div>
+  <aside class="notes">Break 1. Laptops stay open — the sim may be explored during the break.</aside>
+</section>
+
+<!-- 24 · section topic 4 -->
+<section class="slide section">
+  <p class="kicker">Topic 4 · 25 minutes</p>
+  <div class="num">04</div>
+  <div class="label">Simulation <span class="slash">/</span> and ROS 2</div>
+  <div class="sub">The industry's crash-test lab, and its nervous system.</div>
+</section>
+
+<!-- 25 · why simulate -->
+<section class="slide">
+  <p class="kicker">Part A · why simulate</p>
+  <h2>You can't learn to walk by falling 10,000 times</h2>
+  <div class="cols c2" style="margin-top:2px;gap:32px">
+    <div class="card"><h3>On the real robot</h3><p class="body" style="margin:0">Servos strip. Shins crack. Every fall costs real parts.</p></div>
+    <div class="card hot"><h3>In simulation</h3><p class="body" style="margin:0">A fall costs <strong>zero</strong>. Instant respawn. Try 10,000 bad ideas before lunch.</p></div>
+  </div>
+  <p class="lead step" style="margin-top:38px">Engineers simulate <em>first</em> and build <em>second</em>. Real labs use <strong>MuJoCo</strong> (we do), <strong>Isaac Lab</strong> and <strong>Gazebo</strong>. All free.</p>
+  <aside class="notes">0–4m motivation, then a quick tool tour: MuJoCo (DeepMind) is the physics engine running Duckbert's sim on your laptops today; Isaac Lab (NVIDIA) is GPU-parallel RL training — thousands of robots falling simultaneously (comes back in Topic 8); Gazebo is ROS's long-time simulator for full robot stacks. All three are free and open — the same tools used in PhD labs.</aside>
+</section>
+
+<!-- 26 · five levels -->
+<section class="slide">
+  <p class="kicker">The spine of the day</p>
+  <h2 style="margin-bottom:16px">Five ways to control a robot</h2>
+  <div class="ladder tight">
+    <div class="rung step"><span class="lvl">1</span><span class="t">Open loop</span><span class="d">Play the moves blind, like a music box</span></div>
+    <div class="rung today step"><span class="lvl">2</span><span class="t">Feedback</span><span class="d">Feel a wobble, push back, like standing on a bus</span></div>
+    <div class="rung today step"><span class="lvl">3</span><span class="t">Hand-written rule</span><span class="d">A human watches the falls and writes the rule</span></div>
+    <div class="rung today step"><span class="lvl">4</span><span class="t">Optimization</span><span class="d">A computer turns the dials, keeps what survives</span></div>
+    <div class="rung step"><span class="lvl">5</span><span class="t">Learning</span><span class="d">Practises millions of times, keeps what scores</span></div>
+  </div>
+  <p class="small step" style="margin-top:14px;color:var(--wb-accent-deep);font-weight:700;font-size:24px">Orange rungs: you'll touch these today.</p>
+  <aside class="notes">9–13m. This is the course's spine — one rung per press. Return to it in Lab 3 (rung 2 and 3: your ROLL_GAIN feedback on his hand-written rule), the Lab 2 dials (rung 4) and Topic 8 (rung 5, demo only). Level 2 is "PID" in textbooks (1920s → today; ~95% of industrial loops, and inside every hobby servo) — say the name once, aloud, don't put it on the slide. "Touch levels 2–4 hands-on."</aside>
+</section>
+
+<!-- 27 · sim to real -->
+<section class="slide stage">
+  <p class="kicker">Part A · the sim-to-real gap</p>
+  <div class="big" style="margin-top:30px">The simulator<br>is a <span class="orange">guess</span> about reality.</div>
+  <p class="lead step" style="margin-top:40px;max-width:900px">Masses, friction, motor strength: all estimates. Tune a robot too hard for a fake, perfect world and real life breaks it.</p>
+  <p class="body step" style="margin-top:6px;color:var(--wb-on-dark-soft);max-width:900px">Duckbert's sim uses plastic-density estimates. Good enough to walk, honest about being a guess.</p>
+  <aside class="notes">13–15m. "Overfit to the dream": a controller that only works in sim is tuned so hard for a fake perfect world that real life immediately breaks it. Lab 2e makes this gap visible with their own recording.</aside>
+</section>
+
+<!-- 28 · ros2 -->
+<section class="slide">
+  <p class="kicker">Part B · ROS 2 in 5 minutes</p>
+  <h2 style="margin-bottom:16px">ROS 2: a group chat for robot programs</h2>
+  <p class="lead" style="font-size:30px;margin-bottom:22px">Each program is a member (a <strong>node</strong>). Each message goes to a named channel (a <strong>topic</strong>).</p>
+  <div style="display:flex;align-items:stretch;gap:0">
+    <div class="panel blue" style="flex:1;padding:20px 22px"><p class="small" style="margin:0 0 6px">On the laptop</p><h3 style="margin:0">Joystick node</h3><p class="body" style="margin:6px 0 0;font-size:24px">"walk forward, turn left"</p></div>
+    <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 12px;min-width:150px"><p class="mono" style="margin:0;color:var(--wb-accent-deep);font-weight:700;font-size:24px">/cmd_vel</p><p class="body" style="margin:0;color:var(--wb-accent-deep)">→</p></div>
+    <div class="panel blue" style="flex:1;padding:20px 22px"><p class="small" style="margin:0 0 6px">On the laptop</p><h3 style="margin:0">Bridge node</h3><p class="body" style="margin:6px 0 0;font-size:24px">messages → joint targets</p></div>
+    <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 12px;min-width:110px"><p class="mono" style="margin:0;color:var(--wb-accent-deep);font-weight:700;font-size:22px">USB</p><p class="body" style="margin:0;color:var(--wb-accent-deep)">→</p></div>
+    <div class="panel warm" style="flex:1;padding:20px 22px"><p class="small" style="margin:0 0 6px">Inside the robot</p><h3 style="margin:0">ESP32</h3><p class="body" style="margin:6px 0 0;font-size:24px">6 servos + balance, 50×/s</p></div>
+  </div>
+  <p class="lead step" style="margin-top:28px;font-size:30px">Heavy thinking runs on a big computer. The <strong>balance loop stays on the robot</strong>, where Wi-Fi lag can't make him fall.</p>
+  <aside class="notes">Part B is slides-only, 5 min. Do not go deeper than the diagram. /cmd_vel is the "walk speed and turn" message. micro-ROS exists (ROS on the chip itself) — that's all we'll say.</aside>
+</section>
+
+<!-- 29 · handoff -->
+<section class="slide section">
+  <p class="kicker">Next up · Lab 2</p>
+  <div class="label">MuJoCo is on your laptops.</div>
+  <div class="sub">Next block, you break him.</div>
+</section>
+
+<script src="present.js"></script>
+</body>
+</html>

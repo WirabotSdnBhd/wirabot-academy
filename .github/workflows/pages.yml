@@ -1,0 +1,63 @@
+name: Deploy 3D Printing Slides to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'academy-3dprint-01-09/slides/**'
+      - 'academy-3dprint-01-09/printables/**'
+      - 'academy-3dprint-01-09/assets/branding/**'
+      - 'academy-3dprint-01-09/assets/images/**'
+      - 'academy-3dprint-01-09/assets/videos/**'
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Assemble GitHub Pages site
+        run: |
+          rm -rf _site
+          mkdir -p _site/assets
+          cp site/index.html _site/index.html
+          touch _site/.nojekyll
+          cp -r academy-3dprint-01-09/slides _site/slides
+          cp -r academy-3dprint-01-09/printables _site/printables
+          cp -r academy-3dprint-01-09/assets/branding _site/assets/branding
+          cp -r academy-3dprint-01-09/assets/images _site/assets/images
+          cp -r academy-3dprint-01-09/assets/videos _site/assets/videos
+          rm -f _site/assets/images/IMAGE-PROMPTS.md
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

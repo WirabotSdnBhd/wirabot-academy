@@ -1,0 +1,9 @@
+# Duckbert labs - Python dependencies
+# mujoco is physics-critical: every lab number in the lesson plan, slides and
+# the internal labs roadmap is validated on 3.17.x. Fleet laptops must match — bump the
+# pin only together with a full notebook dry run.
+mujoco~=3.17.0
+matplotlib>=3.8
+jupyterlab>=4.2
+pyserial>=3.5
+pillow>=10.0

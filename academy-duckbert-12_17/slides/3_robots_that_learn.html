@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duckbert 3 — Robots That Learn</title>
+<link rel="stylesheet" href="wirabot.css">
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="slide stage">
+  <p class="kicker">Topic 8 · the last 15 minutes</p>
+  <h1 class="title">Robots that<br>learn</h1>
+  <p class="lead" style="max-width:640px">A robot that gets a score instead of a rule. Then a five-question showdown.</p>
+  <img class="mascot" src="assets/duckbert.png" alt="Duckbert robot render">
+  <aside class="notes">Final 15 min. We watch learned behaviour; we don't train in class.</aside>
+</section>
+
+<!-- 2 · rl in 90s -->
+<section class="slide stage">
+  <p class="kicker">Reinforcement learning in 90 seconds</p>
+  <h2>Give it a score, not a rule</h2>
+  <div class="cols c3" style="margin-top:12px">
+    <div class="card step"><h3>1 · Score</h3><p class="body" style="margin:0">Far and upright = points. Falling = none.</p></div>
+    <div class="card step"><h3>2 · Try millions</h3><p class="body" style="margin:0">Tweak at random. Keep what scores more.</p></div>
+    <div class="card hot step"><h3>3 · It finds a walk</h3><p class="body" style="margin:0">Nobody wrote it. It was discovered.</p></div>
+  </div>
+  <p class="lead step" style="margin-top:34px">Thousands of Duckbert clones, falling at the same time. Every face-plant teaches the next one.</p>
+  <aside class="notes">0–4m. Play a pre-trained policy walking: a short clip of a trained robot (e.g. "How a robot actually learns to walk") or a trained-policy GIF. NO RL clip is bundled in slides/assets — supply one before class and have it ready to play from this slide. Do NOT show the fitted-gait sim GIF here: that's level-4 optimization, not learning. Level 5 on the five-levels ladder.</aside>
+</section>
+
+<!-- 3 · punchline -->
+<section class="slide">
+  <p class="kicker">The punchline</p>
+  <h2>Your rule vs the machine's rule</h2>
+  <div class="cols c2" style="margin-top:10px;gap:36px">
+    <div class="card step">
+      <h3>You, in Lab 3</h3>
+      <div class="big-stat" style="font-size:120px">20 min</div>
+      <p class="body" style="margin:0">One rule, by hand. Blind he fell at 5 s. One feedback line walked him about 0.9 m.</p>
+    </div>
+    <div class="card hot step">
+      <h3>The machine</h3>
+      <div class="big-stat" style="font-size:120px;color:#fff">10,000,000</div>
+      <p class="body" style="margin:0">tries, falling every time. Then it shrinks what it learned to fit on his $3 brain chip.</p>
+    </div>
+  </div>
+  <p class="lead step" style="margin-top:34px"><strong>Same job. Different tools.</strong> That gap is where robotics is heading.</p>
+  <aside class="notes">4–7m. Tie directly back to the hand-written rule of Topic 6. (Detail if asked: the learned policy is compressed to 8-bit numbers, INT8 — like shrinking a 4K photo into a small JPEG — so it fits on the ESP32-C3.)</aside>
+</section>
+
+<!-- 4 · recap ladder -->
+<section class="slide">
+  <p class="kicker">Recap · the five levels</p>
+  <h2>Where you were. Where you are.</h2>
+  <div class="ladder">
+    <div class="rung step"><span class="lvl">1</span><span class="t">Open loop</span><span class="d">Lab 3, blind run: his rule, no sensor</span></div>
+    <div class="rung step"><span class="lvl">2</span><span class="t">Feedback</span><span class="d">You tuned <span class="mono">ROLL_GAIN</span> yourself</span></div>
+    <div class="rung step"><span class="lvl">3</span><span class="t">Hand-written rule</span><span class="d">Rock, then step. You read it.</span></div>
+    <div class="rung step"><span class="lvl">4</span><span class="t">Optimization</span><span class="d">A computer tuned the gait numbers</span></div>
+    <div class="rung today step"><span class="lvl">5</span><span class="t">Learning</span><span class="d"><strong>You are here.</strong> Learned, not written.</span></div>
+  </div>
+  <aside class="notes">Close the loop on the Topic 4 spine. Every level was touched hands-on except 5 — shown as a demo. Build the ladder one rung per press.</aside>
+</section>
+
+<!-- 5 · quiz section -->
+<section class="slide section">
+  <p class="kicker">Wrap-up quiz · team challenge</p>
+  <div class="num">08</div>
+  <div class="label">Five questions</div>
+  <div class="sub">Talk it over with your crew for 30 seconds. Then call your answer.</div>
+  <aside class="notes">Teams keep their own tally. On each question slide press T for the 30-second timer, then → to reveal the answer.</aside>
+</section>
+
+<!-- 6 · q1 -->
+<section class="slide stage" data-timer="30">
+  <p class="kicker">Question 1 of 5</p>
+  <h2>Point at Duckbert's…</h2>
+  <div class="cols media" style="grid-template-columns:1fr 330px;gap:60px;margin-top:10px">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card" style="padding:16px 28px"><h3 style="margin:0;font-size:38px">the muscles</h3><p class="body step" style="margin:6px 0 0;color:var(--wb-accent-soft)">6 × SG90 servos</p></div>
+      <div class="card" style="padding:16px 28px"><h3 style="margin:0;font-size:38px">the brain</h3><p class="body step" style="margin:6px 0 0;color:var(--wb-accent-soft)">the ESP32-C3 chip</p></div>
+      <div class="card" style="padding:16px 28px"><h3 style="margin:0;font-size:38px">the inner ear</h3><p class="body step" style="margin:6px 0 0;color:var(--wb-accent-soft)">the MPU-6050 gyroscope</p></div>
+    </div>
+    <figure class="photo"><img src="assets/duckbert.png" alt="Duckbert robot render"></figure>
+  </div>
+  <aside class="notes">If a physical robot is nearby, have a student point on hardware; otherwise point at the picture. T = 30 s timer. Press → to reveal the three answers one by one.
+ANSWERS: muscles = SG90 servos · brain = ESP32-C3 · inner ear = MPU-6050 gyroscope.</aside>
+</section>
+
+<!-- 7 · q2 -->
+<section class="slide stage" data-timer="30">
+  <p class="kicker">Question 2 of 5</p>
+  <h2 style="font-size:84px;margin-top:20px">Why do engineers simulate first?</h2>
+  <div class="card hot step" style="margin-top:46px"><p class="lead" style="margin:0"><strong>A fall in the sim costs nothing.</strong> On the real robot it costs servos, parts and time.</p></div>
+  <aside class="notes">T = 30 s timer, then → to reveal. Any phrasing close to "cheap, safe, fast to try ideas" counts.
+ANSWER: a fall in sim costs nothing — on hardware it costs servos, frames and time.</aside>
+</section>
+
+<!-- 8 · q3 -->
+<section class="slide stage" data-timer="30">
+  <p class="kicker">Question 3 of 5</p>
+  <h2 style="font-size:84px;margin-top:20px">What does the gyro tell the firmware?</h2>
+  <div class="card hot step" style="margin-top:46px"><p class="lead" style="margin:0"><strong>Which way he's falling.</strong> The rock-then-step rule decides on that, 50 times a second.</p></div>
+  <aside class="notes">T = 30 s timer, then → to reveal. Tie to the Lab 2c shove trace if they need a hint.
+ANSWER: which way he's falling — the signal the rock-then-step rule decides on, 50×/s.</aside>
+</section>
+
+<!-- 9 · q4 -->
+<section class="slide stage" data-timer="45">
+  <p class="kicker">Question 4 of 5 · the hard one</p>
+  <h2>Closed loop or open loop?</h2>
+  <p class="lead" style="margin-bottom:22px">Which is Duckbert, in each of these three places?</p>
+  <div class="cols c3">
+    <div class="card"><h3>Side to side</h3><p class="small" style="margin:0">tipping left or right (roll)</p><p class="lead step" style="margin:16px 0 0;color:var(--wb-accent-soft)"><strong>Closed.</strong> The gyro feeds the rule.</p></div>
+    <div class="card"><h3>Front to back</h3><p class="small" style="margin:0">leaning forward or back (pitch)</p><p class="lead step" style="margin:16px 0 0;color:var(--wb-accent-soft)"><strong>Open.</strong> A pre-timed swing.</p></div>
+    <div class="card"><h3>Inside each servo</h3><p class="small" style="margin:0">the little motor chip</p><p class="lead step" style="margin:16px 0 0;color:var(--wb-accent-soft)"><strong>Closed.</strong> It chases its own angle.</p></div>
+  </div>
+  <aside class="notes">T = 45 s. Hardest question — worth taking two or three attempts. → reveals the three answers one by one.
+ANSWER: the firmware's step_control() is closed-loop side-to-side (gyro) and open-loop front-to-back (timed swing); each servo runs its own PD loop.</aside>
+</section>
+
+<!-- 10 · q5 -->
+<section class="slide stage" data-timer="30">
+  <p class="kicker">Question 5 of 5 · the day's big idea</p>
+  <h2 style="font-size:84px;margin-top:20px">What does reinforcement learning replace?</h2>
+  <div class="card hot step" style="margin-top:46px"><p class="lead" style="margin:0"><strong>The human-written rule.</strong> The one someone coded by hand, like the one you tuned in Lab 3.</p></div>
+  <aside class="notes">T = 30 s timer, then → to reveal. This is the day's thesis — land it clearly.
+ANSWER: the human-written rule — the walking rule someone coded by hand (Topic 6, and your Lab 3 attempt).</aside>
+</section>
+
+<!-- 11 · 5 takeaways -->
+<section class="slide">
+  <p class="kicker">Take this home</p>
+  <h2 style="margin-bottom:20px">Five things you proved today</h2>
+  <div class="take step"><span class="myth">A machine that moves is a robot.</span><span class="truth">A robot runs Sense → Think → Act by itself.</span></div>
+  <div class="take step"><span class="myth">Walking is easy.</span><span class="truth">Walking is a controlled fall. He has no ankles.</span></div>
+  <div class="take step"><span class="myth">Programming is 10,000 secret lines.</span><span class="truth">A gait is a recipe of numbers. You turned the dials.</span></div>
+  <div class="take step"><span class="myth">If it works in the sim, it works for real.</span><span class="truth">The sim is a guess. Real plastic gears bend and lag.</span></div>
+  <div class="take step"><span class="myth">More sensitivity means better balance.</span><span class="truth">Feedback has a sweet spot. Too little falls, too much shakes.</span></div>
+  <aside class="notes">Have students look at the Dinner-Table Brag Card at the bottom of their Lab Log handout — these are the 5 ideas to take home tonight. One row per press; ask "which one surprised you most?" at the end.</aside>
+</section>
+
+<!-- 12 · where next -->
+<section class="slide">
+  <p class="kicker">Where to go next</p>
+  <h2>You know enough to start</h2>
+  <div class="cols c3" style="margin-top:10px">
+    <div class="card"><h3>Build one</h3><p class="body" style="margin:0">Duckbert is open source. The parts cost about <strong>€40 / RM200</strong>.</p></div>
+    <div class="card"><h3>Simulate free</h3><p class="body" style="margin:0">MuJoCo, the engine you drove today, is a free download.</p></div>
+    <div class="card"><h3>Join in</h3><p class="body" style="margin:0">Robotics clubs and competitions, from line-following to humanoids.</p></div>
+  </div>
+  <div class="panel dark" style="margin-top:44px"><p class="lead" style="margin:0"><span class="mono">github.com/thinking0things/duckbert</span><br><span style="font-size:24px;color:var(--wb-on-dark-soft)">Everything you saw today (repo, docs, notebooks) stays with you.</span></p></div>
+  <aside class="notes">Point at the repo URL on this slide: github.com/thinking0things/duckbert. MuJoCo is the local physics engine they used; Isaac Lab is the GPU training tool from the RL demo (also free).</aside>
+</section>
+
+<!-- 13 · thanks -->
+<section class="slide section">
+  <p class="kicker">Thank you</p>
+  <div class="label">You walked a robot,<br>then rewrote its brain.</div>
+  <div class="sub">Questions? Duckbert will do push-ups while you ask.</div>
+</section>
+
+<script src="present.js"></script>
+</body>
+</html>

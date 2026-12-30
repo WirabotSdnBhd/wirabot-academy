@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WiraBot 3D Printing Exposure — Table Reference Cards (A4)</title>
+  <style>
+    :root {
+      --navy: #0E1626;
+      --ink: #111827;
+      --ink-soft: #4B5563;
+      --wira: #EA4C1D;
+      --wira-soft: #FDF0EC;
+      --steel: #2B6CB0;
+      --steel-soft: #EEF4FA;
+      --green: #16A34A;
+      --green-soft: #F0FDF4;
+      --paper: #F6F5F0;
+      --rule: #DDDCD5;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    @page { size: A4 portrait; margin: 0; }
+    html, body {
+      font-family: var(--font-sans); color: var(--ink); background: #E2E8F0;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .print-toolbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--navy); color: #fff; padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 13px;
+    }
+    .print-toolbar strong { color: #FDBA74; }
+    .print-btn { background: var(--wira); color: #fff; border: none; border-radius: 6px; padding: 8px 16px; font-weight: 700; cursor: pointer; }
+    .sheet {
+      width: 210mm; height: 297mm; background: #fff; margin: 14px auto; padding: 10mm;
+      display: grid; grid-template-rows: auto 1fr 1fr; gap: 6mm;
+      box-shadow: 0 8px 28px rgba(15,23,42,.16);
+    }
+    @media print {
+      body { background: #fff; }
+      .print-toolbar { display: none; }
+      .sheet { margin: 0; box-shadow: none; }
+    }
+    .sheet-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 2.5px solid var(--navy); padding-bottom: 3mm;
+    }
+    .sheet-hdr img { height: 48px; width: 48px; display: block; }
+    .sheet-hdr span { font-size: 8.5pt; font-weight: 800; color: var(--wira); letter-spacing: 0.06em; text-transform: uppercase; }
+    .card {
+      border: 2.2px dashed #94A3B8; border-radius: 12px; padding: 6mm;
+      display: flex; flex-direction: column; justify-content: space-between; background: var(--paper);
+    }
+    .kicker { font-size: 8pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wira); margin-bottom: 1.5mm; }
+    h2 { font-size: 15pt; color: var(--navy); letter-spacing: -0.02em; margin-bottom: 3mm; }
+    .rules3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; flex: 1; }
+    .rule-box {
+      background: #fff; border: 2px solid var(--navy); border-radius: 10px;
+      padding: 4mm; display: flex; flex-direction: column; align-items: center; text-align: center;
+      justify-content: center; gap: 2.5mm;
+    }
+    .num {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--wira); color: #fff;
+      font-weight: 900; font-size: 13pt; line-height: 30px;
+    }
+    .rule-box h3 { font-size: 12pt; color: var(--navy); }
+    .rule-box p { font-size: 9pt; color: var(--ink-soft); line-height: 1.35; }
+    .yt-bar {
+      margin-top: 4mm; background: var(--navy); color: #fff; border-radius: 10px;
+      padding: 3.5mm 5mm; display: flex; align-items: center; justify-content: space-around;
+      font-size: 11pt; font-weight: 800;
+    }
+    .yt-ok { color: #86EFAC; }
+    .yt-bad { color: #FCA5A5; }
+    .icons6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+    .ic {
+      background: #fff; border: 1.8px solid var(--rule); border-radius: 9px;
+      padding: 3mm; display: flex; align-items: center; gap: 10px;
+    }
+    .ic svg { width: 32px; height: 32px; flex-shrink: 0; }
+    .ic b { font-size: 10pt; color: var(--navy); display: block; }
+    .ic span { font-size: 7.8pt; color: var(--ink-soft); }
+    .tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-top: 4mm; }
+    .track {
+      border-radius: 10px; padding: 4mm; border: 2px solid var(--navy); background: #fff;
+    }
+    .track.a { background: var(--steel-soft); }
+    .track.b { background: var(--wira-soft); }
+    .track h3 { font-size: 11pt; color: var(--navy); margin-bottom: 1.5mm; }
+    .track ul { padding-left: 16px; font-size: 8.8pt; color: var(--ink-soft); line-height: 1.45; }
+    .rescue {
+      margin-top: 3mm; background: var(--green-soft); border: 1.8px solid var(--green);
+      border-radius: 8px; padding: 2.5mm 4mm; font-size: 8.8pt; color: #14532D; font-weight: 700;
+    }
+    .tips-strip {
+      margin-top: 3mm; display: flex; justify-content: space-between; font-size: 8pt; color: var(--ink-soft); font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <div><strong>WiraBot Table Reference Cards</strong> — Cut in Half (1 Card Set per 2 Kids) · Print at <strong>100% Scale</strong></div>
+    <button class="print-btn" onclick="window.print()">Print A4 Cards</button>
+  </div>
+
+  <section class="sheet">
+    <div class="sheet-hdr">
+      <img src="../assets/branding/wirabot-academy-logo.png" alt="WiraBot Academy">
+      <span>Table Reference Sheet · Share 1 per Pair</span>
+    </div>
+
+    <!-- CARD 1: THE 3 MAGIC RULES -->
+    <div class="card">
+      <div>
+        <div class="kicker">Keep Right Beside Your Mouse!</div>
+        <h2>Our 3 Magic 3D Printing Rules</h2>
+        <div class="rules3">
+          <div class="rule-box">
+            <div class="num">1</div>
+            <h3>Touch It!</h3>
+            <p>Spin your camera to the <strong>SIDE</strong>. Make sure your name &amp; icons sit right on top of the tile — zero floating air gap!</p>
+          </div>
+          <div class="rule-box">
+            <div class="num">2</div>
+            <h3>Keep It Thick!</h3>
+            <p>Use bold <strong>Sans</strong> letters &amp; chunky icons. Super-thin lines vanish or snap off in your bag!</p>
+          </div>
+          <div class="rule-box">
+            <div class="num">3</div>
+            <h3>Stay Inside the Edge!</h3>
+            <p>Don't resize the bottom tile! Keep your name &amp; icons inside so it clicks right into your baseplate.</p>
+          </div>
+        </div>
+      </div>
+      <div class="yt-bar">
+        <span class="yt-ok">Spin Sideways = Check Gaps</span>
+        <span style="opacity:.4">|</span>
+        <span>Best Font: Bold Sans</span>
+        <span style="opacity:.4">|</span>
+        <span>Ctrl + Z = Time Machine!</span>
+      </div>
+    </div>
+
+    <!-- CARD 2: ICONS & REMIX IDEAS -->
+    <div class="card">
+      <div>
+        <div class="kicker">Icons Library &amp; Ideas</div>
+        <h2>Pick, Remix &amp; Make It Yours!</h2>
+        <div class="icons6">
+          <div class="ic">
+            <svg viewBox="0 0 32 32"><polygon points="16,3 20,12 29,13 22,19 24,28 16,23 8,28 10,19 3,13 12,12" fill="#EA4C1D"/></svg>
+            <div><b>Star</b><span>icon_star</span></div>
+          </div>
+          <div class="ic">
+            <svg viewBox="0 0 32 32"><path d="M16 27s-11-6.8-11-14.2A6.2 6.2 0 0 1 16 9a6.2 6.2 0 0 1 11 3.8C27 20.2 16 27 16 27z" fill="#DC2626"/></svg>
+            <div><b>Heart</b><span>icon_heart</span></div>
+          </div>
+          <div class="ic">
+            <svg viewBox="0 0 32 32"><polygon points="18,3 7,18 15,18 13,29 25,13 17,13" fill="#EA4C1D"/></svg>
+            <div><b>Bolt</b><span>icon_bolt</span></div>
+          </div>
+          <div class="ic">
+            <svg viewBox="0 0 32 32"><path d="M16 3c4 4 6 9 6 14l4 5v4l-5-2h-10l-5 2v-4l4-5c0-5 2-10 6-14zm0 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill="#2B6CB0"/></svg>
+            <div><b>Rocket</b><span>icon_rocket</span></div>
+          </div>
+          <div class="ic">
+            <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#16A34A"/><ellipse cx="16" cy="20" rx="5" ry="3.5" fill="#fff"/><circle cx="10.5" cy="13" r="2.2" fill="#fff"/><circle cx="16" cy="10" r="2.3" fill="#fff"/><circle cx="21.5" cy="13" r="2.2" fill="#fff"/></svg>
+            <div><b>Paw</b><span>icon_paw</span></div>
+          </div>
+          <div class="ic">
+            <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#EA4C1D"/><circle cx="11.5" cy="12.5" r="2" fill="#fff"/><circle cx="20.5" cy="12.5" r="2" fill="#fff"/><path d="M10 18.5a6.5 6.5 0 0 0 12 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+            <div><b>Smile</b><span>icon_smile</span></div>
+          </div>
+        </div>
+
+        <div class="track a" style="margin-top:4mm">
+          <h3>4-Step Decorate &amp; Remix Checklist</h3>
+          <ul>
+            <li><strong>1. Open</strong> <code>Insert Tile — TEMPLATE</code> (keep the outer tile border the exact same size!)</li>
+            <li><strong>2. Add your name</strong> or nickname using bold <strong>Sans</strong> font</li>
+            <li><strong>3. Add 1 or 2 chunky icons</strong> from the Icons Library beside your name</li>
+            <li><strong>4. Spin sideways to check</strong> for zero air gaps → rename <strong>&lt;YourName&gt;</strong> → click the TinkerCAD logo!</li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="rescue">2-Minute Rescue: Feeling stuck? Pick <strong>1 big chunky icon</strong> + <strong>your bold initial</strong> — looks AWESOME when printed!</div>
+        <div class="tips-strip">
+          <span>Best Font: <strong>Sans</strong> or <strong>Sans Mono</strong></span>
+          <span>When done: Rename <strong>&lt;YourName&gt;</strong></span>
+          <span>Save: Click the <strong>TinkerCAD logo</strong>!</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

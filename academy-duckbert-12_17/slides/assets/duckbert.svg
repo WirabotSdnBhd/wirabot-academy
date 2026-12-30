@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 340" width="260" height="340">
+  <!-- Duckbert mascot v2: redrawn to match the real robot
+       (cream PLA head + legs, dark torso, cyan eyes, blue hip actuators, red cradle soles) -->
+  <defs>
+    <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9FEBF9"/>
+      <stop offset="55%" stop-color="#7DD9EF"/>
+      <stop offset="100%" stop-color="#57B8D8"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ===== side hip actuator blocks (blue) ===== -->
+  <g>
+    <rect x="44" y="148" width="30" height="56" rx="9" fill="#4A7FD6"/>
+    <rect x="50" y="156" width="18" height="26" rx="5" fill="#6FA0E8"/>
+    <circle cx="59" cy="190" r="3" fill="#2F5FA8"/>
+    <rect x="186" y="148" width="30" height="56" rx="9" fill="#4A7FD6"/>
+    <rect x="192" y="156" width="18" height="26" rx="5" fill="#6FA0E8"/>
+    <circle cx="201" cy="190" r="3" fill="#2F5FA8"/>
+    <!-- axles -->
+    <rect x="72" y="170" width="8" height="12" fill="#1C222B"/>
+    <rect x="180" y="170" width="8" height="12" fill="#1C222B"/>
+  </g>
+
+  <!-- ===== head ===== -->
+  <rect x="64" y="12" width="132" height="80" rx="14" fill="#F3EFE6" stroke="#E3DCCB" stroke-width="2"/>
+  <circle cx="78" cy="26" r="3" fill="#DDD5C2"/>
+  <circle cx="182" cy="26" r="3" fill="#DDD5C2"/>
+  <circle cx="78" cy="78" r="3" fill="#DDD5C2"/>
+  <circle cx="182" cy="78" r="3" fill="#DDD5C2"/>
+  <!-- face plate -->
+  <rect x="86" y="30" width="88" height="44" rx="9" fill="#141A22"/>
+  <!-- eyes -->
+  <circle cx="113" cy="52" r="10" fill="url(#eyeGlow)"/>
+  <circle cx="147" cy="52" r="10" fill="url(#eyeGlow)"/>
+  <circle cx="110" cy="49" r="3" fill="#D9FBFF"/>
+  <circle cx="144" cy="49" r="3" fill="#D9FBFF"/>
+
+  <!-- neck -->
+  <rect x="116" y="90" width="28" height="14" rx="4" fill="#1C222B"/>
+
+  <!-- ===== torso ===== -->
+  <rect x="78" y="104" width="104" height="92" rx="16" fill="#20262E"/>
+  <line x1="130" y1="112" x2="130" y2="188" stroke="#2E3641" stroke-width="3"/>
+  <rect x="94" y="120" width="24" height="10" rx="5" fill="#2E3641"/>
+  <rect x="142" y="120" width="24" height="10" rx="5" fill="#2E3641"/>
+  <circle cx="92" cy="184" r="2.5" fill="#39424F"/>
+  <circle cx="168" cy="184" r="2.5" fill="#39424F"/>
+
+  <!-- hip bar -->
+  <rect x="86" y="196" width="88" height="18" rx="9" fill="#1C222B"/>
+
+  <!-- ===== legs (cream PLA, slight stance) ===== -->
+  <!-- left -->
+  <g transform="rotate(-6 109 212)">
+    <rect x="96" y="206" width="26" height="56" rx="12" fill="#F3EFE6" stroke="#E3DCCB" stroke-width="2"/>
+    <circle cx="109" cy="212" r="8" fill="#1C222B"/>
+  </g>
+  <g transform="rotate(-6 109 256)">
+    <rect x="97" y="252" width="24" height="58" rx="11" fill="#F3EFE6" stroke="#E3DCCB" stroke-width="2"/>
+    <circle cx="109" cy="258" r="8" fill="#1C222B"/>
+  </g>
+  <!-- right -->
+  <g transform="rotate(6 151 212)">
+    <rect x="138" y="206" width="26" height="56" rx="12" fill="#F3EFE6" stroke="#E3DCCB" stroke-width="2"/>
+    <circle cx="151" cy="212" r="8" fill="#1C222B"/>
+  </g>
+  <g transform="rotate(6 151 256)">
+    <rect x="139" y="252" width="24" height="58" rx="11" fill="#F3EFE6" stroke="#E3DCCB" stroke-width="2"/>
+    <circle cx="151" cy="258" r="8" fill="#1C222B"/>
+  </g>
+
+  <!-- ===== red cradle soles ===== -->
+  <g fill="#E8402C">
+    <rect x="74" y="304" width="52" height="10" rx="5"/>
+    <ellipse cx="100" cy="314" rx="26" ry="13"/>
+    <rect x="134" y="304" width="52" height="10" rx="5"/>
+    <ellipse cx="160" cy="314" rx="26" ry="13"/>
+  </g>
+  <path d="M75 314 a26 13 0 0 0 52 0" fill="none" stroke="#B82B1D" stroke-width="2.5"/>
+  <path d="M135 314 a26 13 0 0 0 52 0" fill="none" stroke="#B82B1D" stroke-width="2.5"/>
+</svg>

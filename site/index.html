@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WiraBot Academy — 3D Printing Exposure Workshop</title>
+  <meta name="description" content="Interactive slides and printable handouts for the WiraBot Academy 3D Printing Exposure Workshop (Ages 7–12 · 09:30–12:30).">
+  <link rel="icon" type="image/png" href="assets/branding/wirabot-academy-logo.png">
+  <style>
+    :root {
+      --canvas: #FAFAF8;
+      --surface: #F2F2EE;
+      --ink: #0E1626;
+      --ink-soft: #4B5565;
+      --ink-muted: #7C8594;
+      --hairline: #E2E3DF;
+      --navy: #0B1220;
+      --navy-mid: #141E30;
+      --wira: #EA4C1D;
+      --wira-hover: #D23E13;
+      --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hero {
+      background: var(--navy);
+      color: #F8FAFC;
+      padding: 48px 24px 56px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .brand img {
+      width: 52px;
+      height: 52px;
+      display: block;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--wira);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 4.6vw, 48px);
+      line-height: 1.06;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      margin-bottom: 16px;
+    }
+
+    .lead {
+      font-size: 17px;
+      color: #B8C4D6;
+      max-width: 52ch;
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--wira);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover { background: var(--wira-hover); }
+
+    .btn-ghost {
+      background: var(--navy-mid);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.36); }
+
+    .shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: #94A3B8;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #E2E8F0;
+      margin-right: 4px;
+    }
+
+    .hero-photo {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      aspect-ratio: 4 / 3;
+      background: #0D1422;
+    }
+
+    .hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    main {
+      padding: 56px 24px 72px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid var(--hairline);
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head span {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--wira);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    .card-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .link-btn {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .link-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .link-primary:hover { background: var(--wira); }
+
+    .link-secondary {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .link-secondary:hover { background: #E7E7E2; }
+
+    .note {
+      margin-top: 28px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    .note strong { color: var(--ink); }
+
+    footer {
+      border-top: 1px solid var(--hairline);
+      padding: 24px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    footer .container {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="brand">
+        <img src="assets/branding/wirabot-academy-logo.png" alt="WiraBot Academy Logo">
+        <div>
+          <div class="brand-name">WiraBot Academy</div>
+          <div class="brand-sub">3D Printing Exposure Workshop · Ages 7–12</div>
+        </div>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Workshop Slide Deck &amp; Handouts</div>
+          <h1>Three hours, one printer, one custom hero bag tag.</h1>
+          <p class="lead">
+            17-slide interactive presentation with embedded Three.js 3D demos, TinkerCAD warm-up clips, and A4 printable handouts ready for classroom delivery.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="slides/workshop-deck.html">Open Slide Deck</a>
+            <a class="btn btn-ghost" href="slides/workshop-deck.pdf">Download Deck PDF</a>
+          </div>
+          <div class="shortcuts">
+            <span><kbd>←</kbd><kbd>→</kbd>Navigate</span>
+            <span><kbd>F</kbd>Fullscreen</span>
+            <span><kbd>N</kbd>Speaker notes</span>
+            <span><kbd>G</kbd>Slide grid</span>
+          </div>
+        </div>
+        <div class="hero-photo">
+          <img src="assets/images/hero-bagtag.jpg" alt="Snap-together 3D printed hero bag tags in front of a Bambu Lab H2S">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="section-head">
+        <h2>Printable A4 Handouts</h2>
+        <span>Print at 100% scale ("Actual Size")</span>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <div>
+            <div class="card-tag">Students · 2 pages</div>
+            <h3>Maker Passport</h3>
+            <p>1:1 oblong sketch box, Funny Fail Mystery checkboxes, and Snap Battle prediction sheet.</p>
+          </div>
+          <div class="card-links">
+            <a class="link-btn link-primary" href="printables/student-workbook.html">Open HTML</a>
+            <a class="link-btn link-secondary" href="printables/student-workbook.pdf">Download PDF</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <div class="card-tag">Tables · Reference</div>
+            <h3>Table Reference Cards</h3>
+            <p>The 3 Tile Rules, 6 chunky icon ideas, and the 4-step Decorate &amp; Remix checklist.</p>
+          </div>
+          <div class="card-links">
+            <a class="link-btn link-primary" href="printables/table-reference-cards.html">Open HTML</a>
+            <a class="link-btn link-secondary" href="printables/table-reference-cards.pdf">Download PDF</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <div class="card-tag">Marketing · Editable</div>
+            <h3>Course Flyer</h3>
+            <p>A4 promotional flyer with editable date, fee, venue, contact, and QR placeholders.</p>
+          </div>
+          <div class="card-links">
+            <a class="link-btn link-primary" href="printables/course-flyer.html">Open HTML</a>
+            <a class="link-btn link-secondary" href="printables/course-flyer.pdf">Download PDF</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="note">
+        <strong>Tip:</strong> The HTML slide deck loads all images, videos, and Three.js locally with relative paths — it works identically hosted on GitHub Pages or opened straight from disk offline.
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>WiraBot Academy · 3D Printing Exposure Workshop (09:30–12:30)</span>
+      <span>Powered by Bambu Lab H2S + AMS 2 Pro</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WiraBot 3D Printing Exposure Workshop</title>
+<style>
+  :root {
+    --canvas: #FAFAF8;
+    --surface: #F2F2EE;
+    --ink: #0E1626;
+    --ink-soft: #4B5565;
+    --ink-muted: #7C8594;
+    --hairline: #E2E3DF;
+    --navy: #0B1220;
+    --navy-mid: #141E30;
+    --wira: #EA4C1D;
+    --blue: #2563EB;
+    --red: #DC2626;
+    --green: #16A34A;
+    --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #070B12; color: var(--ink); font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+  .viewport {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    background: #090E18; position: relative; overflow: hidden;
+  }
+  .stage {
+    width: 1280px; height: 720px; position: relative;
+    transform-origin: center center; overflow: hidden;
+    box-shadow: 0 32px 90px rgba(0,0,0,0.65); background: var(--canvas);
+  }
+  .slide {
+    position: absolute; inset: 0; width: 1280px; height: 720px;
+    background: var(--canvas); color: var(--ink);
+    display: flex; flex-direction: column;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 220ms ease; overflow: hidden;
+  }
+  .slide.active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 2; }
+  .slide.dark { background: var(--navy); color: #F8FAFC; }
+
+  /* Layout primitives */
+  .pad { padding: 52px 64px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .split-bleed { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100%; }
+  .split-40-60 { display: grid; grid-template-columns: 496px 1fr; width: 100%; height: 100%; }
+  .split-38-62 { display: grid; grid-template-columns: 468px 1fr; width: 100%; height: 100%; }
+  .split-58-42 { display: grid; grid-template-columns: 740px 1fr; width: 100%; height: 100%; }
+  .split-55-45 { display: grid; grid-template-columns: 700px 1fr; width: 100%; height: 100%; }
+
+  /* Typography */
+  h1.hero {
+    font-size: 68px; line-height: 1.02; font-weight: 800;
+    letter-spacing: -0.035em; color: #FFFFFF;
+  }
+  h1.title {
+    font-size: 44px; line-height: 1.08; font-weight: 800;
+    letter-spacing: -0.03em; color: var(--ink);
+  }
+  .slide.dark h1.title { color: #FFFFFF; }
+  h2.sub {
+    font-size: 24px; line-height: 1.25; font-weight: 700;
+    letter-spacing: -0.02em; color: var(--ink);
+  }
+  p.lead {
+    font-size: 20px; line-height: 1.46; color: var(--ink-soft); font-weight: 400;
+  }
+  .slide.dark p.lead { color: #B8C4D6; }
+  p.body {
+    font-size: 17px; line-height: 1.48; color: var(--ink-soft);
+  }
+
+  /* Brand mark (Cover) */
+  .brand-crest {
+    width: 86px; height: 86px; display: block;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.35));
+  }
+
+  /* Full-bleed photography */
+  .photo-bleed {
+    position: relative; width: 100%; height: 100%; overflow: hidden; background: #0D1422;
+  }
+  .photo-bleed img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .photo-contain {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    background: #FFFFFF; overflow: hidden;
+  }
+  .photo-contain img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
+  /* Hairline editorial blocks */
+  .rule-top { border-top: 1.5px solid var(--hairline); padding-top: 20px; }
+  .slide.dark .rule-top { border-top-color: rgba(255,255,255,0.14); }
+  .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+  .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .cols-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+
+  /* Numbered index */
+  .idx-num {
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    color: var(--wira); margin-bottom: 8px; display: block;
+  }
+  .big-idx {
+    font-size: 40px; font-weight: 800; line-height: 1; color: var(--wira);
+    font-family: var(--font-mono); flex-shrink: 0; width: 42px;
+  }
+
+  /* Oblong baseplate swatch (Slide 2) */
+  .tag-swatch { display: flex; flex-direction: column; gap: 14px; }
+  .oblong-shape {
+    height: 82px; border-radius: 41px; position: relative;
+    display: flex; align-items: center; padding: 0 18px;
+    box-shadow: inset 0 -5px 0 rgba(0,0,0,0.18), 0 10px 24px rgba(14,22,38,0.10);
+  }
+  .oblong-hole {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--canvas);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.22); flex-shrink: 0;
+  }
+  .oblong-pocket {
+    flex: 1; height: 50px; margin-left: 16px; border-radius: 25px;
+    background: rgba(0,0,0,0.16); box-shadow: inset 0 2px 6px rgba(0,0,0,0.22);
+  }
+  .tag-swatch strong { font-size: 22px; font-weight: 800; color: var(--ink); }
+  .tag-swatch span { font-size: 16px; color: var(--ink-soft); }
+
+  /* Horizontal timeline (Slide 2) */
+  .timeline {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px;
+    border-top: 2px solid var(--ink); padding-top: 18px; margin-top: auto;
+  }
+  .tl-step .t { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+  .tl-step.accent .t { color: var(--wira); }
+  .tl-step .l { font-size: 16px; font-weight: 700; color: var(--ink); margin-top: 5px; line-height: 1.25; }
+
+  /* Interactive Video Switcher (Slide 7) */
+  .move-list { display: flex; flex-direction: column; gap: 10px; }
+  .move-btn {
+    display: block; width: 100%; text-align: left; background: transparent;
+    border-left: 3px solid var(--hairline); padding: 14px 18px;
+    cursor: pointer; transition: border-color 140ms ease, background 140ms ease;
+    border-radius: 0 8px 8px 0; font-family: var(--font-sans);
+  }
+  .move-btn:hover { background: #F1F1EC; }
+  .move-btn.active { border-left-color: var(--wira); background: #FFFFFF; box-shadow: 0 4px 16px rgba(14,22,38,0.06); }
+  .move-btn strong { display: block; font-size: 19px; color: var(--ink); margin-bottom: 3px; }
+  .move-btn span { display: block; font-size: 15px; color: var(--ink-soft); line-height: 1.35; }
+  .video-stage {
+    position: relative; width: 100%; height: 100%; background: #0E1523;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .video-stage video {
+    width: 100%; height: 100%; object-fit: contain; display: block; background: #F4F6F9;
+  }
+
+  /* 3D Interactive Stage */
+  .stage-3d {
+    position: relative; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 42%, #1C263B 0%, #0D1422 80%);
+    overflow: hidden; cursor: grab; user-select: none;
+  }
+  .stage-3d.compact { height: 315px; border-radius: 12px; }
+  .stage-3d:active { cursor: grabbing; }
+  .stage-3d canvas { width: 100% !important; height: 100% !important; display: block; }
+  .hud-bar {
+    position: absolute; bottom: 16px; left: 16px; right: 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    pointer-events: none; z-index: 5; gap: 10px;
+  }
+  .hud-group {
+    display: flex; align-items: center; gap: 5px; pointer-events: auto;
+    background: rgba(11,18,32,0.78); backdrop-filter: blur(10px);
+    padding: 5px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.12);
+  }
+  .hud-btn {
+    background: transparent; color: #E2E8F0; border: none; border-radius: 6px;
+    padding: 6px 11px; font-size: 12px; font-weight: 700; font-family: var(--font-sans);
+    cursor: pointer; transition: background 140ms ease, color 140ms ease;
+  }
+  .hud-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
+  .hud-btn.active { background: var(--wira); color: #fff; }
+  .hud-readout {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+    color: #CBD5E1; padding: 6px 11px;
+    background: rgba(11,18,32,0.78); backdrop-filter: blur(10px);
+    border-radius: 9px; border: 1px solid rgba(255,255,255,0.12);
+  }
+  .print-only-img { display: none; width: 100%; height: 100%; object-fit: contain; padding: 20px; background: #fff; }
+
+  /* Filament inline dots */
+  .spool-strip { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .spool-dot { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--ink); }
+  .spool-dot i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  /* Reveal controls */
+  .reveal-btn {
+    background: var(--ink); color: #FFFFFF; border: none; border-radius: 8px;
+    padding: 10px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: var(--font-sans); transition: background 150ms ease, transform 120ms ease;
+    align-self: flex-start;
+  }
+  .reveal-btn:hover { background: var(--wira); }
+  .reveal-btn:active { transform: translateY(1px); }
+  .reveal-ans {
+    display: none; margin-top: 10px; padding-left: 14px;
+    border-left: 4px solid var(--green); font-size: 16.5px; line-height: 1.42;
+    color: var(--ink); font-weight: 600;
+  }
+  .reveal-ans.open { display: block; }
+
+  /* Specimen column (Slides 13–14) */
+  .specimen { display: flex; flex-direction: column; min-height: 0; }
+
+  /* Interactive Multiple-Choice Lightning Recap (Slide 17) */
+  .quiz-wrap { display: flex; flex-direction: column; gap: 22px; margin-top: 22px; }
+  .quiz-block { border-top: 1.5px solid var(--hairline); padding-top: 16px; }
+  .quiz-q { font-size: 21px; font-weight: 800; color: var(--ink); letter-spacing: -0.015em; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .quiz-feedback { font-size: 14px; font-weight: 800; font-family: var(--font-mono); }
+  .quiz-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .q-opt {
+    display: flex; align-items: center; gap: 12px;
+    background: #FFFFFF; border: 1.5px solid var(--hairline); border-radius: 10px;
+    padding: 13px 16px; cursor: pointer; font-size: 16px; font-weight: 600; color: var(--ink);
+    transition: border-color 140ms ease, background 140ms ease, transform 120ms ease, opacity 160ms ease;
+    user-select: none;
+  }
+  .q-opt:hover { border-color: var(--ink); transform: translateY(-1px); }
+  .q-letter {
+    width: 28px; height: 28px; border-radius: 7px; background: var(--surface);
+    color: var(--ink); font-family: var(--font-mono); font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .q-opt.correct { background: #ECFDF3; border-color: var(--green); color: #14532D; }
+  .q-opt.correct .q-letter { background: var(--green); color: #FFFFFF; }
+  .q-opt.wrong { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; opacity: 0.58; text-decoration: line-through; }
+  .q-opt.wrong .q-letter { background: var(--red); color: #FFFFFF; }
+  .quiz-score-bar {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .score-pill {
+    font-family: var(--font-mono); font-size: 15px; font-weight: 800;
+    background: var(--navy); color: #FFFFFF; padding: 8px 16px; border-radius: 8px;
+  }
+  .score-pill.win { background: var(--green); }
+
+  /* Presenter Control Bar (outside slide canvas) */
+  .controls {
+    height: 44px; background: #0B1220; border-top: 1px solid rgba(255,255,255,0.09);
+    color: #CBD5E1; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; font-size: 13px;
+  }
+  .ctrl-grp { display: flex; align-items: center; gap: 8px; }
+  .cbtn {
+    background: #172133; color: #F1F5F9; border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .cbtn:hover { background: var(--wira); border-color: var(--wira); }
+
+  /* Notes Drawer */
+  .notes-drawer {
+    display: none; position: fixed; right: 18px; bottom: 56px; width: 420px; max-height: 280px;
+    background: #0F172A; color: #F1F5F9; border: 1.5px solid var(--wira); border-radius: 12px;
+    padding: 18px; z-index: 90; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+  }
+  .notes-drawer.open { display: block; }
+  .notes-drawer h4 { color: #FDBA74; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+  .notes-drawer p { font-size: 14px; line-height: 1.55; color: #E2E8F0; }
+
+  /* Grid Overview */
+  .grid-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(7,11,18,0.96);
+    z-index: 100; padding: 32px; overflow-y: auto;
+  }
+  .grid-overlay.open { display: block; }
+  .grid-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; max-width: 1280px; margin: 0 auto; }
+  .g-item {
+    background: #141E30; border: 1.5px solid rgba(255,255,255,0.10); border-radius: 10px;
+    padding: 16px; color: #fff; cursor: pointer; text-align: left;
+  }
+  .g-item:hover, .g-item.cur { border-color: var(--wira); background: #1B2840; }
+  .g-num { font-family: var(--font-mono); font-size: 12px; color: #FDBA74; font-weight: 700; }
+  .g-title { font-size: 15px; font-weight: 700; margin-top: 6px; line-height: 1.3; }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { width: 1280px; height: auto; overflow: visible; background: #fff; }
+    .controls, .notes-drawer, .grid-overlay, .reveal-btn, .hud-bar { display: none !important; }
+    .app, .viewport, .stage { display: block; width: 1280px; height: auto; transform: none !important; box-shadow: none; background: #fff; }
+    .slide {
+      position: relative; opacity: 1 !important; visibility: visible !important;
+      pointer-events: auto; page-break-after: always; break-after: page;
+    }
+    .slide:last-of-type { page-break-after: auto; }
+    .reveal-ans { display: block !important; }
+    .q-opt[data-correct="true"] { background: #ECFDF3 !important; border-color: #16A34A !important; color: #14532D !important; }
+    .q-opt[data-correct="true"] .q-letter { background: #16A34A !important; color: #FFFFFF !important; }
+    .stage-3d canvas, .video-stage video { display: none !important; }
+    .print-only-img { display: block !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="viewport" id="viewport">
+    <div class="stage" id="stage">
+
+      <!-- SLIDE 01: COVER -->
+      <section class="slide dark active" data-title="Cover — First Look at 3D Printing" data-note="Welcome kids with laptops CLOSED! Have colourful oblong baseplates laid out at the front table so they get excited right away.">
+        <div class="split-bleed">
+          <div class="pad" style="justify-content:space-between;padding:56px 56px 56px 68px">
+            <img class="brand-crest" src="../assets/branding/wirabot-academy-logo.png" alt="WiraBot Academy">
+            <div style="display:flex;flex-direction:column;gap:24px">
+              <h1 class="hero">Design it.<br>Print it live.<br>Snap it home.</h1>
+              <p class="lead" style="max-width:460px">Pick your baseplate colour, design your custom name and icon tile, watch it print live, and snap them together.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px">
+              <span style="width:18px;height:18px;border-radius:50%;background:var(--blue)"></span>
+              <span style="width:18px;height:18px;border-radius:50%;background:var(--red)"></span>
+              <span style="width:18px;height:18px;border-radius:50%;background:var(--green)"></span>
+              <span style="width:18px;height:18px;border-radius:50%;background:var(--wira)"></span>
+              <span style="color:#94A3B8;font-size:15px;font-weight:600;margin-left:6px">Ages 7–12 &nbsp;/&nbsp; 09:30–12:30</span>
+            </div>
+          </div>
+          <div class="photo-bleed">
+            <img src="../assets/images/hero-bagtag.jpg" alt="Snap-together 3D printed hero bag tags in front of Bambu Lab H2S">
+            <div style="position:absolute;inset:0;background:linear-gradient(90deg,#0B1220 0%,rgba(11,18,32,0) 14%);pointer-events:none"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: PICK YOUR BASEPLATE & MORNING FLOW -->
+      <section class="slide" data-title="Pick Your Baseplate & Morning Flow" data-note="Invite all 10 kids up to grab 1 oblong baseplate in their favourite colour! Pass 1 completed snapped sample tag so they hear and feel the CLICK.">
+        <div class="pad" style="justify-content:space-between">
+          <div>
+            <h1 class="title" style="font-size:50px">Pick your baseplate colour first</h1>
+            <p class="lead" style="margin-top:10px">Laptops stay closed for now — grab one real baseplate and feel the snap pocket.</p>
+          </div>
+
+          <div class="cols-4" style="margin:34px 0">
+            <div class="tag-swatch">
+              <div class="oblong-shape" style="background:var(--blue)"><div class="oblong-hole"></div><div class="oblong-pocket"></div></div>
+              <div><strong>Blue</strong><br><span>Cool and bold</span></div>
+            </div>
+            <div class="tag-swatch">
+              <div class="oblong-shape" style="background:var(--red)"><div class="oblong-hole"></div><div class="oblong-pocket"></div></div>
+              <div><strong>Red</strong><br><span>Super hero</span></div>
+            </div>
+            <div class="tag-swatch">
+              <div class="oblong-shape" style="background:var(--green)"><div class="oblong-hole"></div><div class="oblong-pocket"></div></div>
+              <div><strong>Green</strong><br><span>Fresh gamer</span></div>
+            </div>
+            <div class="tag-swatch">
+              <div class="oblong-shape" style="background:var(--wira)"><div class="oblong-hole"></div><div class="oblong-pocket"></div></div>
+              <div><strong>Orange</strong><br><span>WiraBot energy</span></div>
+            </div>
+          </div>
+
+          <div class="timeline">
+            <div class="tl-step accent"><div class="t">09:30</div><div class="l">Touch &amp; wonder</div></div>
+            <div class="tl-step"><div class="t">09:50</div><div class="l">3D playground</div></div>
+            <div class="tl-step"><div class="t">10:15</div><div class="l">Design your tile</div></div>
+            <div class="tl-step"><div class="t">10:55</div><div class="l">Break &amp; slice</div></div>
+            <div class="tl-step"><div class="t">11:10</div><div class="l">Fails &amp; battle</div></div>
+            <div class="tl-step accent"><div class="t">11:45</div><div class="l">Snap together</div></div>
+            <div class="tl-step"><div class="t">12:15</div><div class="l">Show &amp; photo</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: WHAT & WHY 3D PRINTING (bridges directly to Slide 04 HOW) -->
+      <section class="slide" data-title="What Is 3D Printing & Why Use It?" data-note="Keep this crisp (~2 min)! Ask: 'If a toy factory wants to make YOUR name on ONE bag tag, why is that hard?' Factories need expensive metal moulds for 10,000 identical copies — 3D printing makes 1 custom piece in minutes. Then click to Slide 4 for HOW it works!">
+        <div class="pad" style="justify-content:space-between">
+          <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:start;margin-top:8px">
+            <div>
+              <span class="idx-num">WHAT</span>
+              <h1 class="title" style="font-size:48px">What is 3D printing?</h1>
+              <p class="lead" style="margin-top:18px">Turning a 3D drawing on a computer into a <strong>real plastic object</strong> you can hold — built from scratch, one thin layer at a time.</p>
+              <div style="margin-top:28px;padding-top:20px;border-top:1.5px solid var(--hairline)">
+                <span class="idx-num" style="margin-bottom:4px">HOW</span>
+                <p class="body">Next slide: watch a live 3D nozzle melt and stack plastic layer by layer.</p>
+              </div>
+            </div>
+
+            <div style="background:#FFFFFF;border:1.5px solid var(--hairline);border-radius:14px;padding:34px 36px;display:flex;flex-direction:column;gap:24px">
+              <div>
+                <span class="idx-num" style="margin-bottom:4px">WHY CHOOSE IT OVER A FACTORY?</span>
+                <h2 class="sub" style="font-size:28px">Three superpowers of 3D printing</h2>
+              </div>
+              <div class="rule-top" style="display:flex;gap:16px;align-items:baseline">
+                <span class="idx-num" style="margin:0;width:26px">01</span>
+                <div>
+                  <strong style="font-size:19px">Make just one custom piece</strong>
+                  <p class="body" style="font-size:16px;margin-top:3px">Factories need expensive metal moulds to make 10,000 identical toys. A 3D printer makes <em>your</em> one-of-a-kind name tag right now.</p>
+                </div>
+              </div>
+              <div class="rule-top" style="display:flex;gap:16px;align-items:baseline">
+                <span class="idx-num" style="margin:0;width:26px">02</span>
+                <div>
+                  <strong style="font-size:19px">Change your idea in minutes</strong>
+                  <p class="body" style="font-size:16px;margin-top:3px">Want a bigger star or a new shape? Edit it on screen and print a fresh version the same day.</p>
+                </div>
+              </div>
+              <div class="rule-top" style="display:flex;gap:16px;align-items:baseline">
+                <span class="idx-num" style="margin:0;width:26px">03</span>
+                <div>
+                  <strong style="font-size:19px">Build up — don't carve away</strong>
+                  <p class="body" style="font-size:16px;margin-top:3px">It only uses the exact plastic needed for your part instead of cutting and wasting a giant block.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 04: HOW 3D PRINTING WORKS (LIVE ANIMATED 3D PRINTHEAD) -->
+      <section class="slide" data-title="How 3D Printing Works (Live 3D)" data-note="Pinch two sheets of A4 paper — THAT is one single layer! Spin the live 3D printhead to show how each thin stripe stacks from bottom to top. Start the Demo Print right after this slide at 09:38 sharp.">
+        <div class="split-40-60">
+          <div class="pad" style="justify-content:center;gap:30px;padding:56px 52px 56px 68px">
+            <div>
+              <span class="idx-num">HOW IT WORKS</span>
+              <h1 class="title">Like a robotic hot-glue gun</h1>
+            </div>
+            <div class="rule-top">
+              <h2 class="sub" style="margin-bottom:8px">Bottom-up pancake layers</h2>
+              <p class="body">A hot brass nozzle melts thin stripes of plastic and stacks them one layer at a time — always from the ground up.</p>
+            </div>
+            <div class="rule-top">
+              <h2 class="sub" style="margin-bottom:8px">Pinch two sheets of paper</h2>
+              <p class="body">That tiny thickness is <strong>one</strong> 3D-printed layer. Because melted plastic is soft, it can never print on empty air.</p>
+            </div>
+          </div>
+
+          <div class="stage-3d" id="stageNozzle">
+            <img class="print-only-img" src="../assets/images/layers-demo.png" alt="3D printer stacking flat plastic layers">
+            <div class="hud-bar">
+              <div class="hud-readout" id="nozzleLayerText">Layer 1 / 6 · Drag to rotate</div>
+              <div class="hud-group">
+                <button class="hud-btn active" id="nozzlePlayBtn">Pause</button>
+                <button class="hud-btn" id="nozzleSpeedBtn">1×</button>
+                <button class="hud-btn" id="nozzleResetBtn">Restart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 05: MEET BAMBU LAB H2S (INTERACTIVE 3D PRINTER MODEL) -->
+      <section class="slide" data-title="Meet Our Printer & Safety Rules" data-note="Press PRINT on the pre-sliced Blue Demo Print at 09:38 sharp! Spin the 3D H2S model and use the camera buttons to trace the 4 spools -> tubes -> hot nozzle -> build plate with the kids.">
+        <div class="split-58-42">
+          <div class="stage-3d" id="stageH2S">
+            <img class="print-only-img" src="../assets/images/h2s-printer.png" alt="Bambu Lab H2S 3D printer with AMS 2 Pro">
+            <div class="hud-bar">
+              <div class="hud-group">
+                <button class="hud-btn active" data-h2s-view="overview">Overview</button>
+                <button class="hud-btn" data-h2s-view="ams">AMS Spools</button>
+                <button class="hud-btn" data-h2s-view="chamber">Inside</button>
+                <button class="hud-btn" id="h2sDoorBtn">Open Door</button>
+              </div>
+              <div class="hud-readout">Drag to orbit · Scroll to zoom</div>
+            </div>
+          </div>
+
+          <div class="pad" style="justify-content:center;gap:28px;padding:56px 60px 56px 52px">
+            <div>
+              <h1 class="title" style="font-size:44px">Bambu Lab H2S</h1>
+              <p class="lead" style="margin-top:8px">One enclosed printer with four colour spools ready on top.</p>
+            </div>
+
+            <div class="spool-strip">
+              <span class="spool-dot"><i style="background:var(--blue)"></i>Blue</span>
+              <span class="spool-dot"><i style="background:var(--red)"></i>Red</span>
+              <span class="spool-dot"><i style="background:var(--green)"></i>Green</span>
+              <span class="spool-dot"><i style="background:var(--wira)"></i>Orange</span>
+            </div>
+
+            <div class="rule-top" style="display:flex;flex-direction:column;gap:20px">
+              <div style="display:flex;gap:16px;align-items:baseline">
+                <span class="idx-num" style="margin:0;width:24px">01</span>
+                <div><strong style="font-size:20px">Toes behind the floor tape</strong><p class="body" style="font-size:16px">Give the robot space while it moves.</p></div>
+              </div>
+              <div style="display:flex;gap:16px;align-items:baseline">
+                <span class="idx-num" style="margin:0;width:24px">02</span>
+                <div><strong style="font-size:20px">Eyes only — door stays closed</strong><p class="body" style="font-size:16px">The nozzle is hotter than boiling water.</p></div>
+              </div>
+              <div style="display:flex;gap:16px;align-items:baseline">
+                <span class="idx-num" style="margin:0;width:24px">03</span>
+                <div><strong style="font-size:20px">Spot a silly string? Tell us</strong><p class="body" style="font-size:16px">Adults pause and open the door safely.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 06: 3 CLEAN TILE DESIGN RULES (NO Y vs T) -->
+      <section class="slide" data-title="Before You Design: 3 Rules" data-note="Goal of this slide: before kids touch TinkerCAD, give them the exact 3 visual checks so their custom name + icon tile prints cleanly and clicks into the baseplate.">
+        <div class="pad" style="justify-content:space-between">
+          <div>
+            <h1 class="title">Before you design: 3 rules so your tile prints cleanly</h1>
+            <p class="lead" style="margin-top:8px">Follow these three quick checks in TinkerCAD so your tile comes off the printer crisp and ready to snap.</p>
+          </div>
+
+          <div class="cols-3" style="margin:20px 0">
+            <!-- Rule 1: Touch the tile (No floating parts) -->
+            <div class="rule-top" style="display:flex;flex-direction:column;gap:12px">
+              <svg viewBox="0 0 280 96" width="280" height="96" style="width:100%;height:auto">
+                <rect x="0" y="0" width="280" height="96" rx="10" fill="#FFFFFF" stroke="#E2E3DF" stroke-width="1.5"/>
+                <rect x="20" y="58" width="96" height="16" rx="4" fill="#CBD5E1"/>
+                <rect x="40" y="24" width="56" height="18" rx="4" fill="#DC2626"/>
+                <path d="M52 46 q6 6 12 0 t12 0" stroke="#DC2626" stroke-width="2" fill="none" stroke-dasharray="3 2"/>
+                <text x="68" y="87" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626">AIR GAP = FAILS</text>
+                <rect x="164" y="58" width="96" height="16" rx="4" fill="#0E1626"/>
+                <rect x="184" y="42" width="56" height="18" rx="4" fill="#16A34A"/>
+                <text x="212" y="87" text-anchor="middle" font-size="11" font-weight="700" fill="#16A34A">TOUCHING = CLEAN</text>
+              </svg>
+              <div>
+                <span class="idx-num" style="margin-bottom:4px">01 · TOUCH THE TILE</span>
+                <h2 class="sub" style="margin-bottom:6px">Spin sideways to check</h2>
+                <p class="body" style="font-size:16px">Make sure your name and icons sit solidly on the tile with <strong>zero air gap</strong> underneath.</p>
+              </div>
+            </div>
+
+            <!-- Rule 2: Keep letters & shapes thick -->
+            <div class="rule-top" style="display:flex;flex-direction:column;gap:12px">
+              <svg viewBox="0 0 280 96" width="280" height="96" style="width:100%;height:auto">
+                <rect x="0" y="0" width="280" height="96" rx="10" fill="#FFFFFF" stroke="#E2E3DF" stroke-width="1.5"/>
+                <!-- Thin fragile letter -->
+                <text x="72" y="64" text-anchor="middle" font-family="Georgia,serif" font-size="50" font-weight="200" fill="#DC2626">A</text>
+                <line x1="48" y1="24" x2="96" y2="66" stroke="#DC2626" stroke-width="2" opacity="0.45"/>
+                <text x="72" y="87" text-anchor="middle" font-size="11" font-weight="700" fill="#DC2626">TOO THIN = SNAPS</text>
+                <!-- Bold chunky letter -->
+                <text x="208" y="64" text-anchor="middle" font-family="Plus Jakarta Sans,Inter,Arial,sans-serif" font-size="50" font-weight="900" fill="#16A34A">A</text>
+                <text x="208" y="87" text-anchor="middle" font-size="11" font-weight="700" fill="#16A34A">BOLD &amp; THICK = STRONG</text>
+              </svg>
+              <div>
+                <span class="idx-num" style="margin-bottom:4px">02 · KEEP IT THICK</span>
+                <h2 class="sub" style="margin-bottom:6px">Bold letters &amp; chunky icons</h2>
+                <p class="body" style="font-size:16px">Use the bold <strong>Sans</strong> font and keep icons chunky — super-skinny lines vanish or snap off in your bag.</p>
+              </div>
+            </div>
+
+            <!-- Rule 3: Stay inside the tile edge -->
+            <div class="rule-top" style="display:flex;flex-direction:column;gap:12px">
+              <svg viewBox="0 0 280 96" width="280" height="96" style="width:100%;height:auto">
+                <rect x="0" y="0" width="280" height="96" rx="10" fill="#FFFFFF" stroke="#E2E3DF" stroke-width="1.5"/>
+                <rect x="34" y="18" width="212" height="52" rx="26" fill="#EEF4FA" stroke="#2563EB" stroke-width="3" stroke-dasharray="6 4"/>
+                <rect x="52" y="27" width="176" height="34" rx="17" fill="#EA4C1D"/>
+                <text x="140" y="49" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF" letter-spacing="2">★ ALEX</text>
+                <text x="140" y="87" text-anchor="middle" font-size="11" font-weight="700" fill="#2563EB">STAYS INSIDE = CLICKS IN!</text>
+              </svg>
+              <div>
+                <span class="idx-num" style="margin-bottom:4px">03 · PROTECT THE SNAP FIT</span>
+                <h2 class="sub" style="margin-bottom:6px">Stay inside the tile edge</h2>
+                <p class="body" style="font-size:16px">Never resize the outer tile border — keep your name inside so it clicks snugly into your baseplate.</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--navy);color:#fff;padding:16px 26px;border-radius:10px;display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:18px;font-weight:700">Ready to try it? Open your laptop and grab your mouse!</span>
+            <span style="font-size:15px;color:#FDBA74;font-weight:700">Next: 3 quick TinkerCAD moves</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 07: 3-MOVE TINKERCAD WARM-UP (USER'S REAL SCREENCAST SPLIT INTO 3 LOOPS) -->
+      <section class="slide" data-title="Three Moves in TinkerCAD (Video)" data-note="Open laptops! Check every kid has an external scroll-wheel mouse. Click Move 1, Move 2, and Move 3 on the left to loop each exact clip while the kids copy along like Simon Says!">
+        <div class="split-38-62">
+          <div class="pad" style="justify-content:space-between;padding:48px 36px 48px 56px">
+            <div>
+              <h1 class="title" style="font-size:40px">Three moves in TinkerCAD</h1>
+              <p class="body" style="margin-top:8px">Click each move to watch it loop, then copy it on your laptop.</p>
+            </div>
+
+            <div class="move-list" id="moveList">
+              <div class="move-btn active" role="button" tabindex="0" data-clip="../assets/videos/move1-spin.mp4">
+                <strong>1. Spin the camera</strong>
+                <span>Right-click drag or use the View Cube to peek from the side and underneath.</span>
+              </div>
+              <div class="move-btn" role="button" tabindex="0" data-clip="../assets/videos/move2-resize.mp4">
+                <strong>2. Stretch &amp; squish</strong>
+                <span>Click the top handle to pull tall like a tower, then squash flat like a pancake.</span>
+              </div>
+              <div class="move-btn" role="button" tabindex="0" data-clip="../assets/videos/move3-stack-undo.mp4">
+                <strong>3. Stack &amp; undo (Ctrl + Z)</strong>
+                <span>Stack a second shape on top — made an oops? Press Ctrl + Z to jump back!</span>
+              </div>
+            </div>
+
+            <div style="border-top:1.5px solid var(--hairline);padding-top:14px;display:flex;flex-direction:column;gap:4px">
+              <span style="font-size:15px;font-weight:800;color:var(--ink)">Join: <span style="font-family:var(--font-mono);color:var(--wira)">tinkercad.com/joinclass</span></span>
+              <span style="font-size:14px;color:var(--ink-soft)">Use your classroom nickname — you can't break anything!</span>
+            </div>
+          </div>
+
+          <div class="video-stage">
+            <video id="tinkercadVideo" src="../assets/videos/move1-spin.mp4" poster="../assets/videos/tinkercad-poster.jpg" muted loop playsinline preload="metadata"></video>
+            <img class="print-only-img" src="../assets/videos/tinkercad-poster.jpg" alt="TinkerCAD 3-move warm-up demo">
+            <div class="hud-bar">
+              <div class="hud-readout" id="videoLabel">Move 1 · Spin the camera (looping)</div>
+              <div class="hud-group">
+                <button class="hud-btn active" id="vidPlayBtn">Pause</button>
+                <button class="hud-btn" id="vidAllBtn">Play All 3</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 08: DEMO REVEAL & PAPER SKETCH -->
+      <section class="slide" data-title="Demo Reveal & Paper Sketch" data-note="Pop the cooled Blue Demo Print off the H2S plate right now and pass it around! Kids sketch their name + 1–2 icons on Maker Passport Page 1.">
+        <div class="split-bleed">
+          <div class="pad" style="justify-content:center;gap:24px;background:var(--canvas)">
+            <span class="idx-num" style="font-size:15px">01 — REAL PLASTIC</span>
+            <h1 class="title">The demo print is ready</h1>
+            <p class="lead">The tiny model we started at 09:38 just finished and cooled. Pass it around the table and run your fingernail across the stacked stripes.</p>
+          </div>
+          <div class="pad" style="justify-content:center;gap:24px;background:var(--navy);color:#fff">
+            <span class="idx-num" style="font-size:15px;color:#FDBA74">02 — PAPER SKETCH</span>
+            <h1 class="title" style="color:#fff">Sketch on Passport Page 1</h1>
+            <p class="lead" style="color:#CBD5E1">Set your real oblong baseplate beside your paper. Draw your name (or nickname) plus 1 or 2 icons inside the dashed box.</p>
+            <p style="font-size:16px;color:#94A3B8;margin-top:8px">Tip: short names print extra big and chunky.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 09: CHUNKY ICONS LIBRARY -->
+      <section class="slide" data-title="Six Ready-Made Chunky Icons" data-note="Guide everyone to open Insert Tile — TEMPLATE first, then copy 1 or 2 chunky STLs from the Icons Library design.">
+        <div class="split-40-60">
+          <div class="pad" style="justify-content:center;gap:28px;padding:56px 48px 56px 68px">
+            <h1 class="title">Pick one or two chunky icons</h1>
+            <p class="lead">Open <strong>Insert Tile — TEMPLATE</strong> first, then copy any ready-made icon right onto your tile.</p>
+            <div class="rule-top" style="display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;font-size:19px;font-weight:700;color:var(--ink)">
+              <span>Star</span><span>Heart</span>
+              <span>Bolt</span><span>Rocket</span>
+              <span>Paw</span><span>Smile</span>
+            </div>
+            <p class="body" style="font-size:16px">Every icon is pre-sized and thick so it prints cleanly on the first try.</p>
+          </div>
+          <div class="photo-contain" style="background:#F5F4F0;padding:28px">
+            <img src="../assets/images/icon-pack.jpg" alt="Six chunky 3D-printed icons: star, heart, bolt, rocket, paw, smile">
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: STUDIO TIME — ONE UNIFIED DECORATE & REMIX ACTIVITY -->
+      <section class="slide" data-title="Studio Time: Decorate & Remix Your Tile" data-note="Calm 40-minute studio time — one simple Decorate & Remix workflow for everyone! At 10:38 offer the 2-Minute Rescue Combo to anyone stuck. Start silently pulling STLs from Classroom dashboard as kids finish.">
+        <div class="pad" style="justify-content:space-between">
+          <div>
+            <h1 class="title" style="font-size:48px">Decorate &amp; remix your custom tile</h1>
+            <p class="lead" style="margin-top:8px">Follow these four easy steps — take your time and make it yours.</p>
+          </div>
+
+          <div class="cols-4" style="margin:28px 0">
+            <div class="rule-top">
+              <span class="idx-num">STEP 01</span>
+              <h2 class="sub" style="margin-bottom:10px">Open the template</h2>
+              <p class="body">Open <strong>Insert Tile — TEMPLATE</strong>. Leave the outer tile border the exact same size!</p>
+            </div>
+            <div class="rule-top">
+              <span class="idx-num">STEP 02</span>
+              <h2 class="sub" style="margin-bottom:10px">Add your name</h2>
+              <p class="body">Drop a Text block onto the tile, type your name or nickname, and pick the bold <strong>Sans</strong> font.</p>
+            </div>
+            <div class="rule-top">
+              <span class="idx-num">STEP 03</span>
+              <h2 class="sub" style="margin-bottom:10px">Add 1–2 icons</h2>
+              <p class="body">Copy your favourite chunky icon(s) from the <strong>Icons Library</strong> and arrange them inside the edge.</p>
+            </div>
+            <div class="rule-top">
+              <span class="idx-num">STEP 04</span>
+              <h2 class="sub" style="margin-bottom:10px">Check &amp; save</h2>
+              <p class="body">Spin sideways for zero air gaps, rename to <strong>&lt;YourName&gt;</strong>, and click the TinkerCAD logo!</p>
+            </div>
+          </div>
+
+          <div style="border-top:2px solid var(--ink);padding-top:18px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:19px;font-weight:800;color:var(--ink)">3 Quick Checks: Touch the tile &nbsp;·&nbsp; Bold &amp; thick &nbsp;·&nbsp; Inside the edge</span>
+            <span style="font-size:16px;color:var(--ink-soft)">Need help? Ask for the 2-minute rescue combo!</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: SCREEN-FREE STRETCH BREAK -->
+      <section class="slide dark" data-title="Screen-Free Stretch Break" data-note="Laptops CLOSE FOREVER at 10:55! Pull any remaining STLs, check footprints in Bambu Studio Front View, arrange 2x5 on plate.">
+        <div class="pad" style="align-items:center;justify-content:center;text-align:center;gap:26px">
+          <h1 class="hero" style="font-size:76px">Laptops closed.</h1>
+          <p class="lead" style="font-size:25px;max-width:660px">10-minute stretch, water, and snack break — the rest of the morning is 100% hands-on.</p>
+          <p style="font-size:17px;color:#8A97AB;margin-top:16px">Keep snacks and water away from the printer and closed laptops. Back at 11:05.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: MAGIC SLICE & LAUNCH -->
+      <section class="slide" data-title="Magic Slice — Live Plate Launch" data-note="Switch projector to Bambu Studio! Scrub the layer slider up and down so kids spot their name turned into pancakes, then press PRINT at 11:10 sharp (~18–26 min).">
+        <div class="pad" style="justify-content:center;gap:42px">
+          <div style="max-width:860px">
+            <h1 class="title" style="font-size:56px">Watch all 10 tiles turn into layers</h1>
+            <p class="lead" style="margin-top:14px;font-size:24px">Gather at the projector and spot your name on the build plate before we press print.</p>
+          </div>
+          <div class="cols-3" style="max-width:920px">
+            <div class="rule-top">
+              <div style="font-size:48px;font-weight:800;color:var(--ink);font-family:var(--font-mono)">10</div>
+              <p class="body">Custom tiles on one plate</p>
+            </div>
+            <div class="rule-top">
+              <div style="font-size:48px;font-weight:800;color:var(--wira);font-family:var(--font-mono)">~22m</div>
+              <p class="body">Live print time on the H2S</p>
+            </div>
+            <div class="rule-top">
+              <div style="font-size:48px;font-weight:800;color:var(--ink);font-family:var(--font-mono)">11:10</div>
+              <p class="body">Launch &amp; watch layer one</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: FUNNY FAILS A & E (PHYSICALLY ACCURATE 3D + FIX TOGGLES) -->
+      <section class="slide" data-title="Funny Fail Mystery: Cases A & E (3D)" data-note="Pass Exhibit A and Exhibit E! Let kids vote Design Oops vs Printer Oops first, then click the Fix buttons inside each 3D model to show HOW it's actually done cleanly!">
+        <div class="pad" style="gap:18px">
+          <div>
+            <h1 class="title">Design oops or printer oops?</h1>
+            <p class="lead" style="margin-top:6px">Pass both real specimens around, mark your guess, then test the fixes in 3D.</p>
+          </div>
+          <div class="cols-2" style="flex:1;min-height:0">
+            <div class="specimen">
+              <div class="stage-3d compact" id="stageFailA" style="margin-bottom:14px">
+                <img class="print-only-img" src="../assets/images/fail-A.png" alt="Case A Spaghetti Cliff">
+                <div class="hud-bar">
+                  <div class="hud-group">
+                    <button class="hud-btn active" data-fa-mode="fail">Fail: Cliff</button>
+                    <button class="hud-btn" data-fa-mode="angle">Fix: Angle Up</button>
+                    <button class="hud-btn" data-fa-mode="support">Fix: Supports</button>
+                  </div>
+                </div>
+              </div>
+              <h2 class="sub" style="margin-bottom:8px">Case A — The spaghetti cliff</h2>
+              <button class="reveal-btn" onclick="this.nextElementSibling.classList.toggle('open')">Reveal answer</button>
+              <div class="reveal-ans">Design oops — flat ledges print into empty air. Fix it by <strong>angling upwards</strong> or adding <strong>supports</strong> underneath!</div>
+            </div>
+            <div class="specimen">
+              <div class="stage-3d compact" id="stageFailE" style="margin-bottom:14px">
+                <img class="print-only-img" src="../assets/images/fail-E.png" alt="Case E Floating Ghost">
+                <div class="hud-bar">
+                  <div class="hud-group">
+                    <button class="hud-btn active" id="feViewBtn">Peek Side</button>
+                    <button class="hud-btn" id="feFixBtn">Fix: Drop Flat</button>
+                  </div>
+                  <div class="hud-readout" id="feStatus">Top view looks fine…</div>
+                </div>
+              </div>
+              <h2 class="sub" style="margin-bottom:8px">Case E — The floating ghost</h2>
+              <button class="reveal-btn" onclick="this.nextElementSibling.classList.toggle('open')">Reveal answer</button>
+              <div class="reveal-ans">Design oops — looked attached from above, hovered in mid-air from the side. Always spin sideways and drop shapes flat!</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: FUNNY FAILS C & D (PHYSICALLY ACCURATE 3D + FIX TOGGLES) -->
+      <section class="slide" data-title="Funny Fail Mystery: Cases C & D (3D)" data-note="Pass Exhibit C (Leaning Tower) and bonus Exhibit D (Muddy Colour Bleed). Toggle the Fix buttons to show laying tall parts flat and flushing leftover dark plastic into the purge chute first!">
+        <div class="pad" style="gap:18px">
+          <div>
+            <h1 class="title">Two more mystery specimens</h1>
+            <p class="lead" style="margin-top:6px">Watch how each fail happens live, then switch to the fix to see how makers prevent it.</p>
+          </div>
+          <div class="cols-2" style="flex:1;min-height:0">
+            <div class="specimen">
+              <div class="stage-3d compact" id="stageFailC" style="margin-bottom:14px">
+                <img class="print-only-img" src="../assets/images/fail-C.png" alt="Case C Leaning Tower">
+                <div class="hud-bar">
+                  <div class="hud-group">
+                    <button class="hud-btn active" data-fc-mode="fail">Fail: Tall &amp; Skinny</button>
+                    <button class="hud-btn" data-fc-mode="flat">Fix: Lay It Flat</button>
+                  </div>
+                </div>
+              </div>
+              <h2 class="sub" style="margin-bottom:8px">Case C — The leaning tower</h2>
+              <button class="reveal-btn" onclick="this.nextElementSibling.classList.toggle('open')">Reveal answer</button>
+              <div class="reveal-ans">Design + base oops — the nozzle nudges tiny feet loose. Lay tall parts <strong>flat on their side</strong> (or add a wide brim)!</div>
+            </div>
+            <div class="specimen">
+              <div class="stage-3d compact" id="stageFailD" style="margin-bottom:14px">
+                <img class="print-only-img" src="../assets/images/fail-D.png" alt="Case D Muddy Colour Bleed">
+                <div class="hud-bar">
+                  <div class="hud-group">
+                    <button class="hud-btn active" data-fd-mode="fail">Fail: Short Purge</button>
+                    <button class="hud-btn" data-fd-mode="flush">Fix: Flush First</button>
+                  </div>
+                </div>
+              </div>
+              <h2 class="sub" style="margin-bottom:8px">Bonus D — Muddy colour bleed</h2>
+              <button class="reveal-btn" onclick="this.nextElementSibling.classList.toggle('open')">Reveal answer</button>
+              <div class="reveal-ans">Printer oops — leftover dark red inside the nozzle mixed with green. Flush more plastic into the purge chute before printing!</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: SNAP BATTLE ROUND 1 — FLAT VS UPRIGHT (LIVE ANIMATED THREE.JS) -->
+      <section class="slide" data-title="Snap Battle: Flat vs Upright (3D)" data-note="Pause 2 min around 11:25 to watch the LIVE AMS colour swap purge! Then test the real tabs B2 (Upright) and B1 (Flat), and hit 'Test load' in the 3D sim to show WHY the pancake seams split!">
+        <div class="split-58-42">
+          <div class="stage-3d" id="stageSnap1">
+            <img class="print-only-img" src="../assets/images/tabs-exp-b.png" alt="Flat vs Upright test tabs">
+            <div class="hud-bar">
+              <div class="hud-group">
+                <button class="hud-btn" id="snap1RunBtn">Test Load</button>
+                <button class="hud-btn" id="snap1ResetBtn">Reset</button>
+              </div>
+              <div class="hud-readout" id="snap1Status">Unloaded — Click Test Load!</div>
+            </div>
+          </div>
+
+          <div class="pad" style="justify-content:center;gap:24px;padding:56px 56px 56px 48px">
+            <h1 class="title">Which tab wins: flat or upright?</h1>
+            <p class="lead">Same plastic, same exact size — only the printing direction changed. Circle your vote before we test.</p>
+            <div class="rule-top" style="display:flex;flex-direction:column;gap:8px;font-size:17px;color:var(--ink-soft)">
+              <span>• Faces above the table at arm's length</span>
+              <span>• Drop one washer at a time</span>
+              <span>• Soft towel tray underneath</span>
+            </div>
+            <div>
+              <button class="reveal-btn" onclick="this.nextElementSibling.classList.toggle('open')">Reveal the secret</button>
+              <div class="reveal-ans"><strong>Flat wins by a mile.</strong> Upright snaps right along its stacked pancake seams.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16: BIG REVEAL & SNAP ASSEMBLY -->
+      <section class="slide" data-title="Big Reveal & Snap Assembly" data-note="Flex the cooled PEI plate together! Hand out each kid's fresh custom tile. Countdown 3-2-1-SNAP! Clip on clasp (+ optional beads/cord) and test on their bag.">
+        <div class="split-55-45">
+          <div class="photo-bleed">
+            <img src="../assets/images/snap-assembly.jpg" alt="Hands snapping an orange custom name tile into a blue oblong baseplate">
+          </div>
+          <div class="pad" style="justify-content:center;gap:28px;padding:56px 56px 56px 52px">
+            <h1 class="title">3… 2… 1…<br>Snap it together</h1>
+            <div style="display:flex;flex-direction:column;gap:22px;margin-top:8px">
+              <div style="display:flex;gap:18px;align-items:flex-start">
+                <span class="big-idx">1</span>
+                <div><strong style="font-size:21px">Line up the corners</strong><p class="body" style="font-size:17px">Rest your custom tile over the recessed pocket.</p></div>
+              </div>
+              <div style="display:flex;gap:18px;align-items:flex-start">
+                <span class="big-idx">2</span>
+                <div><strong style="font-size:21px">Press flat on the table</strong><p class="body" style="font-size:17px">Push firmly with both thumbs until you hear a crisp <strong>click</strong>.</p></div>
+              </div>
+              <div style="display:flex;gap:18px;align-items:flex-start">
+                <span class="big-idx">3</span>
+                <div><strong style="font-size:21px">Clip &amp; test on your bag</strong><p class="body" style="font-size:17px">Attach the keyring clasp and give it a gentle tug test.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 17: LIGHTNING RECAP (FUN INTERACTIVE A/B/C QUIZ) -->
+      <section class="slide" data-title="Lightning Recap Quiz" data-note="Read each silly choice out loud! Kids shout A, B, or C — click their pick for instant playful feedback! Finish with the zero-PII hands-in-a-circle photo and dismiss at 12:30 sharp.">
+        <div class="pad" style="justify-content:center">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px">
+            <div>
+              <h1 class="title" style="font-size:40px">Lightning recap: shout A, B, or C!</h1>
+              <p class="lead" style="margin-top:6px;font-size:19px">Vote as a team and click your answer to see if you're certified 3D makers.</p>
+            </div>
+            <div class="quiz-score-bar">
+              <div class="score-pill" id="quizScore">Score: 0 / 3</div>
+              <button class="reveal-btn" id="quizResetBtn" style="padding:8px 14px;font-size:13px">Reset</button>
+            </div>
+          </div>
+
+          <div class="quiz-wrap" id="quizWrap">
+            <div class="quiz-block" data-q="0">
+              <div class="quiz-q">
+                <span>1. How do we fix a flat cliff that tries to print into empty air?</span>
+                <span class="quiz-feedback"></span>
+              </div>
+              <div class="quiz-opts">
+                <div class="q-opt" role="button" tabindex="0"><span class="q-letter">A</span><span>Spray it with cold water</span></div>
+                <div class="q-opt" role="button" tabindex="0" data-correct="true"><span class="q-letter">B</span><span>Angle it upwards or add supports</span></div>
+                <div class="q-opt" role="button" tabindex="0"><span class="q-letter">C</span><span>Flip the whole printer upside down</span></div>
+              </div>
+            </div>
+
+            <div class="quiz-block" data-q="1">
+              <div class="quiz-q">
+                <span>2. Why did the FLAT Snap Battle tab crush the UPRIGHT tab?</span>
+                <span class="quiz-feedback"></span>
+              </div>
+              <div class="quiz-opts">
+                <div class="q-opt" role="button" tabindex="0" data-correct="true"><span class="q-letter">A</span><span>Upright splits along its pancake seams</span></div>
+                <div class="q-opt" role="button" tabindex="0"><span class="q-letter">B</span><span>Flat plastic is secretly titanium</span></div>
+                <div class="q-opt" role="button" tabindex="0"><span class="q-letter">C</span><span>The washers were scared of flat tabs</span></div>
+              </div>
+            </div>
+
+            <div class="quiz-block" data-q="2">
+              <div class="quiz-q">
+                <span>3. Before saving in TinkerCAD, why do we ALWAYS spin the camera sideways?</span>
+                <span class="quiz-feedback"></span>
+              </div>
+              <div class="quiz-opts">
+                <div class="q-opt" role="button" tabindex="0"><span class="q-letter">A</span><span>To make the shapes dizzy</span></div>
+                <div class="q-opt" role="button" tabindex="0"><span class="q-letter">B</span><span>To check if your name is backwards</span></div>
+                <div class="q-opt" role="button" tabindex="0" data-correct="true"><span class="q-letter">C</span><span>To catch floating air gaps underneath!</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Presenter Controls (outside slide canvas) -->
+  <div class="controls">
+    <div class="ctrl-grp">
+      <button class="cbtn" id="prevBtn">← Prev</button>
+      <span id="counter" style="font-family:var(--font-mono);font-weight:700;min-width:64px;text-align:center">01 / 17</span>
+      <button class="cbtn" id="nextBtn">Next →</button>
+    </div>
+    <div style="font-size:12px;color:#94A3B8" id="slideLabel">Cover — First Look at 3D Printing</div>
+    <div class="ctrl-grp">
+      <button class="cbtn" id="notesBtn">Notes (N)</button>
+      <button class="cbtn" id="gridBtn">Grid (G)</button>
+      <button class="cbtn" id="fsBtn">Fullscreen (F)</button>
+    </div>
+  </div>
+</div>
+
+<div class="notes-drawer" id="notesDrawer">
+  <h4>Instructor Notes</h4>
+  <p id="notesText"></p>
+</div>
+
+<div class="grid-overlay" id="gridOverlay">
+  <div style="max-width:1280px;margin:0 auto 20px;display:flex;justify-content:space-between;align-items:center;color:#fff">
+    <h3 style="font-size:20px;font-weight:800">Jump to Slide</h3>
+    <button class="cbtn" id="closeGrid">Close (Esc)</button>
+  </div>
+  <div class="grid-list" id="gridList"></div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script>
+  /* ==================== DECK NAVIGATION ==================== */
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage');
+  const viewport = document.getElementById('viewport');
+  const counter = document.getElementById('counter');
+  const slideLabel = document.getElementById('slideLabel');
+  const notesDrawer = document.getElementById('notesDrawer');
+  const notesText = document.getElementById('notesText');
+  const gridOverlay = document.getElementById('gridOverlay');
+  const gridList = document.getElementById('gridList');
+  let idx = 0;
+
+  // Slide 7 video controller
+  const tkVideo = document.getElementById('tinkercadVideo');
+  const videoLabel = document.getElementById('videoLabel');
+  const vidPlayBtn = document.getElementById('vidPlayBtn');
+  const vidAllBtn = document.getElementById('vidAllBtn');
+  const moveBtns = [...document.querySelectorAll('.move-btn')];
+  const moveNames = ['Move 1 · Spin the camera (looping)', 'Move 2 · Stretch & squish (looping)', 'Move 3 · Stack & undo (looping)'];
+
+  function loadClip(src, labelText) {
+    tkVideo.src = src;
+    tkVideo.currentTime = 0;
+    tkVideo.play().catch(() => {});
+    videoLabel.textContent = labelText;
+    vidPlayBtn.textContent = 'Pause';
+    vidPlayBtn.classList.add('active');
+  }
+  moveBtns.forEach((btn, i) => {
+    btn.onclick = () => {
+      moveBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      vidAllBtn.classList.remove('active');
+      loadClip(btn.dataset.clip, moveNames[i]);
+    };
+  });
+  vidPlayBtn.onclick = () => {
+    if (tkVideo.paused) { tkVideo.play().catch(() => {}); vidPlayBtn.textContent = 'Pause'; vidPlayBtn.classList.add('active'); }
+    else { tkVideo.pause(); vidPlayBtn.textContent = 'Play'; vidPlayBtn.classList.remove('active'); }
+  };
+  vidAllBtn.onclick = () => {
+    moveBtns.forEach(b => b.classList.remove('active'));
+    vidAllBtn.classList.add('active');
+    loadClip('../assets/videos/tinkercad-all.mp4', 'Full Demo · All 3 Moves (looping)');
+  };
+
+  function scaleStage() {
+    const s = Math.min(viewport.clientWidth / 1280, viewport.clientHeight / 720);
+    stage.style.transform = `scale(${s})`;
+  }
+  function show(n) {
+    idx = (n + slides.length) % slides.length;
+    slides.forEach((el, i) => el.classList.toggle('active', i === idx));
+    const num = String(idx + 1).padStart(2, '0');
+    counter.textContent = `${num} / ${slides.length}`;
+    slideLabel.textContent = slides[idx].dataset.title || '';
+    notesText.textContent = slides[idx].dataset.note || 'No notes for this slide.';
+    [...gridList.children].forEach((b, i) => b.classList.toggle('cur', i === idx));
+    // Auto play/pause TinkerCAD video on Slide 7 (index 6)
+    if (idx === 6) { tkVideo.play().catch(() => {}); vidPlayBtn.textContent = 'Pause'; vidPlayBtn.classList.add('active'); }
+    else { tkVideo.pause(); }
+    if (window._onSlideChange) window._onSlideChange(idx);
+  }
+  slides.forEach((el, i) => {
+    const b = document.createElement('button');
+    b.className = 'g-item';
+    b.innerHTML = `<div class="g-num">SLIDE ${String(i + 1).padStart(2, '0')}</div><div class="g-title">${el.dataset.title || ''}</div>`;
+    b.onclick = () => { show(i); gridOverlay.classList.remove('open'); };
+    gridList.appendChild(b);
+  });
+
+  document.getElementById('prevBtn').onclick = () => show(idx - 1);
+  document.getElementById('nextBtn').onclick = () => show(idx + 1);
+  document.getElementById('notesBtn').onclick = () => notesDrawer.classList.toggle('open');
+  document.getElementById('gridBtn').onclick = () => gridOverlay.classList.toggle('open');
+  document.getElementById('closeGrid').onclick = () => gridOverlay.classList.remove('open');
+  document.getElementById('fsBtn').onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(idx + 1); }
+    else if (e.key === 'ArrowLeft') show(idx - 1);
+    else if (e.key.toLowerCase() === 'n') notesDrawer.classList.toggle('open');
+    else if (e.key.toLowerCase() === 'g') gridOverlay.classList.toggle('open');
+    else if (e.key.toLowerCase() === 'f') document.getElementById('fsBtn').click();
+    else if (e.key === 'Escape') { gridOverlay.classList.remove('open'); notesDrawer.classList.remove('open'); }
+  });
+  window.addEventListener('resize', scaleStage);
+  scaleStage();
+
+  /* ==================== SHARED ORBIT & RENDERER HELPERS ==================== */
+  function attachOrbit(el, camera, target, opts) {
+    const state = {
+      theta: opts.theta, phi: opts.phi, radius: opts.radius,
+      tTheta: opts.theta, tPhi: opts.phi, tRadius: opts.radius,
+      target: target.clone(), tTarget: target.clone(),
+      dragging: false, lx: 0, ly: 0,
+      minR: opts.minR || 2.2, maxR: opts.maxR || 12,
+      autoSpin: opts.autoSpin || 0
+    };
+    el.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.hud-group')) return;
+      state.dragging = true; state.lx = e.clientX; state.ly = e.clientY;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.lx, dy = e.clientY - state.ly;
+      state.lx = e.clientX; state.ly = e.clientY;
+      state.tTheta -= dx * 0.008;
+      state.tPhi = Math.max(0.15, Math.min(1.50, state.tPhi - dy * 0.007));
+    });
+    const endDrag = () => { state.dragging = false; };
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+    el.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      state.tRadius = Math.max(state.minR, Math.min(state.maxR, state.tRadius + e.deltaY * 0.004));
+    }, { passive: false });
+
+    state.update = (dt) => {
+      if (!state.dragging && state.autoSpin) state.tTheta += state.autoSpin * dt;
+      const k = Math.min(1, dt * 7);
+      state.theta += (state.tTheta - state.theta) * k;
+      state.phi += (state.tPhi - state.phi) * k;
+      state.radius += (state.tRadius - state.radius) * k;
+      state.target.lerp(state.tTarget, k);
+      camera.position.set(
+        state.target.x + state.radius * Math.sin(state.phi) * Math.sin(state.theta),
+        state.target.y + state.radius * Math.cos(state.phi),
+        state.target.z + state.radius * Math.sin(state.phi) * Math.cos(state.theta)
+      );
+      camera.lookAt(state.target);
+    };
+    return state;
+  }
+
+  function makeStudio(el, w, h, fov = 36) {
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    el.prepend(renderer.domElement);
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(fov, w / h, 0.1, 100);
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.9));
+    const key = new THREE.DirectionalLight(0xfff7ed, 1.4);
+    key.position.set(5, 9, 6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x60a5fa, 0.7);
+    rim.position.set(-6, 4, -5);
+    scene.add(rim);
+    return { renderer, scene, cam };
+  }
+
+  /* ==================== THREE.JS SCENES ==================== */
+  if (typeof THREE !== 'undefined') {
+    let activeSlide = 0;
+
+    // Shared PEI plate texture
+    const plateCanvas = document.createElement('canvas');
+    plateCanvas.width = 512; plateCanvas.height = 512;
+    const pctx = plateCanvas.getContext('2d');
+    pctx.fillStyle = '#1C222D'; pctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 6500; i++) {
+      const v = 26 + (Math.random() * 18 | 0);
+      pctx.fillStyle = `rgb(${v},${v+3},${v+8})`;
+      pctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+    }
+    pctx.strokeStyle = 'rgba(255,255,255,0.08)'; pctx.lineWidth = 1;
+    for (let g = 0; g <= 512; g += 32) {
+      pctx.beginPath(); pctx.moveTo(g, 0); pctx.lineTo(g, 512); pctx.stroke();
+      pctx.beginPath(); pctx.moveTo(0, g); pctx.lineTo(512, g); pctx.stroke();
+    }
+    pctx.strokeStyle = 'rgba(234,76,29,0.45)'; pctx.lineWidth = 3;
+    pctx.strokeRect(18, 18, 476, 476);
+    const plateTex = new THREE.CanvasTexture(plateCanvas);
+    plateTex.anisotropy = 4;
+
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.28, metalness: 0.85 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.65 });
+    const shroudMat = new THREE.MeshStandardMaterial({ color: 0x283244, roughness: 0.38, metalness: 0.35 });
+    const redAnodized = new THREE.MeshStandardMaterial({ color: 0xd9381e, roughness: 0.3, metalness: 0.72 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd9a036, roughness: 0.25, metalness: 0.9 });
+    const glowTipMat = new THREE.MeshStandardMaterial({ color: 0xff8a1f, emissive: 0xff5a00, emissiveIntensity: 1.4, roughness: 0.3 });
+
+    /* ---------- SLIDE 4 (idx 3): ANIMATED 3D PRINTHEAD ---------- */
+    const nozzleEl = document.getElementById('stageNozzle');
+    const nSt = makeStudio(nozzleEl, 784, 720, 36);
+    const nOrbit = attachOrbit(nozzleEl, nSt.cam, new THREE.Vector3(0, 0.75, 0), {
+      theta: 0.68, phi: 1.04, radius: 6.2, minR: 3.6, maxR: 10.5, autoSpin: 0.12
+    });
+
+    const plateMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(4.8, 0.16, 4.8),
+      new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.72, metalness: 0.25 })
+    );
+    plateMesh.position.y = -0.08; plateMesh.receiveShadow = true; nSt.scene.add(plateMesh);
+    const bedSub = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.22, 4.5), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.6 }));
+    bedSub.position.y = -0.27; nSt.scene.add(bedSub);
+    const pullTab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.35), new THREE.MeshStandardMaterial({ color: 0x262f3f, roughness: 0.6, metalness: 0.4 }));
+    pullTab.position.set(0, -0.08, 2.52); nSt.scene.add(pullTab);
+
+    const xRailGroup = new THREE.Group();
+    const railTop = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 6.2, 16), steelMat);
+    railTop.rotation.z = Math.PI / 2; railTop.position.set(0, 1.55, -0.45); xRailGroup.add(railTop);
+    const railBot = railTop.clone(); railBot.position.set(0, 1.05, -0.45); xRailGroup.add(railBot);
+    nSt.scene.add(xRailGroup);
+
+    const toolhead = new THREE.Group();
+    const nozzleCone = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 16), brassMat);
+    nozzleCone.rotation.x = Math.PI; nozzleCone.position.y = 0.12; toolhead.add(nozzleCone);
+    const nozzleGlow = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 12), glowTipMat);
+    nozzleGlow.position.y = 0.015; toolhead.add(nozzleGlow);
+    const heaterBlock = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.26, 0.42), darkMetal);
+    heaterBlock.position.y = 0.36; heaterBlock.castShadow = true; toolhead.add(heaterBlock);
+    const throat = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.22, 14), steelMat);
+    throat.position.y = 0.56; toolhead.add(throat);
+    for (let f = 0; f < 5; f++) {
+      const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.06, 20), redAnodized);
+      fin.position.y = 0.72 + f * 0.11; fin.castShadow = true; toolhead.add(fin);
+    }
+    const coreCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.65, 16), steelMat);
+    coreCyl.position.y = 0.96; toolhead.add(coreCyl);
+    const shroudBack = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.15, 0.46), shroudMat);
+    shroudBack.position.set(0, 1.25, -0.34); shroudBack.castShadow = true; toolhead.add(shroudBack);
+    const shroudCap = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.42, 0.84), shroudMat);
+    shroudCap.position.set(0, 1.62, -0.14); shroudCap.castShadow = true; toolhead.add(shroudCap);
+    const accentBar = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.07, 0.86), new THREE.MeshStandardMaterial({ color: 0xea4c1d, emissive: 0xea4c1d, emissiveIntensity: 0.35 }));
+    accentBar.position.set(0, 1.43, -0.14); toolhead.add(accentBar);
+    const ductL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.56, 0.24), darkMetal);
+    ductL.position.set(-0.38, 0.65, -0.05); ductL.rotation.z = 0.36; toolhead.add(ductL);
+    const ductR = ductL.clone(); ductR.position.x = 0.38; ductR.rotation.z = -0.36; toolhead.add(ductR);
+    const ptfeCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 1.82, 0), new THREE.Vector3(0.05, 2.35, -0.1), new THREE.Vector3(0.35, 2.95, -0.45)]);
+    toolhead.add(new THREE.Mesh(new THREE.TubeGeometry(ptfeCurve, 16, 0.045, 10, false), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, transparent: true, opacity: 0.85 })));
+    const nozzleLight = new THREE.PointLight(0xff7b24, 1.1, 2.2); nozzleLight.position.set(0, 0.08, 0.15); toolhead.add(nozzleLight);
+    nSt.scene.add(toolhead);
+
+    const LAYERS = 6, LAYER_H = 0.12, SEG_PER_EDGE = 7;
+    const starVerts = [];
+    for (let i = 0; i < 10; i++) {
+      const ang = (i * Math.PI) / 5 - Math.PI / 2;
+      const r = i % 2 === 0 ? 1.55 : 0.72;
+      starVerts.push(new THREE.Vector2(Math.cos(ang) * r, Math.sin(ang) * r));
+    }
+    const basePts = [];
+    for (let i = 0; i < 10; i++) {
+      const a = starVerts[i], b = starVerts[(i + 1) % 10];
+      for (let s = 0; s < SEG_PER_EDGE; s++) {
+        const t = s / SEG_PER_EDGE;
+        basePts.push(new THREE.Vector2(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t));
+      }
+    }
+    const beadGeo = new THREE.CylinderGeometry(0.068, 0.072, 1, 10); beadGeo.rotateX(Math.PI / 2);
+    const beads = [], beadGroup = new THREE.Group(); nSt.scene.add(beadGroup);
+    const layerColors = [0xd94115, 0xea4c1d, 0xf25c2a, 0xea4c1d, 0xf46635, 0xff7847];
+    for (let l = 0; l < LAYERS; l++) {
+      const y = l * LAYER_H + LAYER_H * 0.5, scale = 1 - l * 0.025;
+      for (let i = 0; i < basePts.length; i++) {
+        const p1 = basePts[i], p2 = basePts[(i + 1) % basePts.length];
+        const v1 = new THREE.Vector3(p1.x * scale, y, p1.y * scale);
+        const v2 = new THREE.Vector3(p2.x * scale, y, p2.y * scale);
+        const mat = new THREE.MeshStandardMaterial({ color: layerColors[l], roughness: 0.42, metalness: 0.08, emissive: 0xff6a00, emissiveIntensity: 0 });
+        const mesh = new THREE.Mesh(beadGeo, mat);
+        mesh.position.copy(v1).add(v2).multiplyScalar(0.5);
+        mesh.lookAt(v2); mesh.scale.set(1, 0.72, v1.distanceTo(v2) * 1.08);
+        mesh.visible = false; mesh.castShadow = true; mesh.receiveShadow = true;
+        beadGroup.add(mesh);
+        beads.push({ mesh, mat, v1, v2, layer: l });
+      }
+    }
+
+    let nPlaying = true, nSpeed = 1, nProgress = 0, nPauseTimer = 0;
+    const totalSegs = beads.length;
+    const nozzleLayerText = document.getElementById('nozzleLayerText');
+    const nozzlePlayBtn = document.getElementById('nozzlePlayBtn');
+    const nozzleSpeedBtn = document.getElementById('nozzleSpeedBtn');
+    const nozzleResetBtn = document.getElementById('nozzleResetBtn');
+    nozzlePlayBtn.onclick = () => { nPlaying = !nPlaying; nozzlePlayBtn.textContent = nPlaying ? 'Pause' : 'Play'; nozzlePlayBtn.classList.toggle('active', nPlaying); };
+    nozzleSpeedBtn.onclick = () => { nSpeed = nSpeed === 1 ? 2.2 : 1; nozzleSpeedBtn.textContent = nSpeed === 1 ? '1×' : '2×'; nozzleSpeedBtn.classList.toggle('active', nSpeed > 1); };
+    nozzleResetBtn.onclick = () => { nProgress = 0; nPauseTimer = 0; beads.forEach(b => { b.mesh.visible = false; b.mat.emissiveIntensity = 0; }); };
+
+    function updateNozzleScene(dt) {
+      nOrbit.update(dt);
+      if (nPlaying) {
+        if (nPauseTimer > 0) {
+          nPauseTimer -= dt;
+          toolhead.position.y += (LAYERS * LAYER_H + 0.55 - toolhead.position.y) * Math.min(1, dt * 4);
+          if (nPauseTimer <= 0) { nProgress = 0; beads.forEach(b => { b.mesh.visible = false; b.mat.emissiveIntensity = 0; }); }
+        } else {
+          nProgress += dt * 26 * nSpeed;
+          if (nProgress >= totalSegs) { nProgress = totalSegs - 0.001; nPauseTimer = 2.4; }
+          const curIdx = Math.floor(nProgress), frac = nProgress - curIdx, cur = beads[curIdx];
+          const pos = cur.v1.clone().lerp(cur.v2, frac);
+          toolhead.position.set(pos.x, pos.y + LAYER_H * 0.45, pos.z);
+          xRailGroup.position.set(0, pos.y + LAYER_H * 0.45, pos.z);
+          for (let i = 0; i < totalSegs; i++) {
+            const b = beads[i];
+            if (i <= curIdx) { b.mesh.visible = true; const age = curIdx - i; b.mat.emissiveIntensity = age < 14 ? (1 - age / 14) * 0.95 : 0; }
+            else b.mesh.visible = false;
+          }
+          nozzleLayerText.textContent = `Layer ${cur.layer + 1} / ${LAYERS} · Drag to rotate`;
+        }
+      }
+      nSt.renderer.render(nSt.scene, nSt.cam);
+    }
+
+    /* ---------- SLIDE 5 (idx 4): INTERACTIVE BAMBU LAB H2S + AMS 2 PRO ---------- */
+    const h2sEl = document.getElementById('stageH2S');
+    const hSt = makeStudio(h2sEl, 740, 720, 35);
+    const hOrbit = attachOrbit(h2sEl, hSt.cam, new THREE.Vector3(0, 1.85, 0), {
+      theta: 0.52, phi: 1.24, radius: 7.4, minR: 3.6, maxR: 12, autoSpin: 0.08
+    });
+
+    const floorDisc = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.04, 48), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.88 }));
+    floorDisc.position.y = -0.02; floorDisc.receiveShadow = true; hSt.scene.add(floorDisc);
+
+    const W = 2.46, D = 2.57, H = 3.13;
+    const aluMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.36, metalness: 0.65 });
+    const frameDark = new THREE.MeshStandardMaterial({ color: 0x181e29, roughness: 0.48, metalness: 0.45 });
+    const interiorMat = new THREE.MeshStandardMaterial({ color: 0x1e2532, roughness: 0.65, metalness: 0.25 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.24, roughness: 0.08, side: THREE.DoubleSide });
+    const amsLidMat = new THREE.MeshPhysicalMaterial({ color: 0x64748b, transparent: true, opacity: 0.32, roughness: 0.12 });
+
+    const printer = new THREE.Group(); hSt.scene.add(printer);
+    const footGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.1, 16);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      const ft = new THREE.Mesh(footGeo, frameDark); ft.position.set(sx * (W / 2 - 0.22), 0.05, sz * (D / 2 - 0.22)); printer.add(ft);
+    });
+    const baseY = 0.1, wallT = 0.11, bodyH = H - 0.24;
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(W, 0.24, D), frameDark);
+    plinth.position.y = baseY + 0.12; plinth.castShadow = true; printer.add(plinth);
+    const lw = new THREE.Mesh(new THREE.BoxGeometry(wallT, bodyH, D), aluMat); lw.position.set(-W / 2 + wallT / 2, baseY + 0.24 + bodyH / 2, 0); lw.castShadow = true; printer.add(lw);
+    const rw = lw.clone(); rw.position.x = W / 2 - wallT / 2; printer.add(rw);
+    const bw = new THREE.Mesh(new THREE.BoxGeometry(W - wallT * 2, bodyH, wallT), aluMat); bw.position.set(0, baseY + 0.24 + bodyH / 2, -D / 2 + wallT / 2); bw.castShadow = true; printer.add(bw);
+    const topBarF = new THREE.Mesh(new THREE.BoxGeometry(W, 0.22, 0.28), frameDark); topBarF.position.set(0, baseY + H - 0.11, D / 2 - 0.14); printer.add(topBarF);
+    const topBarB = topBarF.clone(); topBarB.position.z = -D / 2 + 0.14; printer.add(topBarB);
+    const topGlass = new THREE.Mesh(new THREE.BoxGeometry(W - 0.24, 0.04, D - 0.56), glassMat); topGlass.position.set(0, baseY + H - 0.04, 0); printer.add(topGlass);
+
+    const ledMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    const ledL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, D - 0.7), ledMat); ledL.position.set(-W / 2 + 0.18, baseY + H - 0.22, 0); printer.add(ledL);
+    const ledR = ledL.clone(); ledR.position.x = W / 2 - 0.18; printer.add(ledR);
+    const chamberLight = new THREE.PointLight(0xfffbeb, 1.35, 3.8); chamberLight.position.set(0, baseY + H - 0.55, 0.1); printer.add(chamberLight);
+
+    const rodMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
+    [[-W / 2 + 0.24, 0], [W / 2 - 0.24, 0], [0, -D / 2 + 0.26]].forEach(([rx, rz]) => {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, bodyH - 0.3, 10), rodMat);
+      rod.position.set(rx, baseY + 0.24 + (bodyH - 0.3) / 2, rz); printer.add(rod);
+    });
+
+    const bedGroup = new THREE.Group(); bedGroup.position.y = baseY + 1.08;
+    bedGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.07, 1.64), new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.7, metalness: 0.25 })));
+    const hbf = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.08, 1.72), interiorMat); hbf.position.y = -0.07; bedGroup.add(hbf);
+    const demoPrint = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.09, 0.22), new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4 })); demoPrint.position.set(0, 0.08, 0.12); bedGroup.add(demoPrint);
+    printer.add(bedGroup);
+
+    const hGantry = new THREE.Group(); hGantry.position.y = baseY + H - 0.62;
+    hGantry.add(new THREE.Mesh(new THREE.BoxGeometry(W - 0.32, 0.07, 0.07), rodMat));
+    const hHead = new THREE.Group();
+    hHead.add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.56, 0.42), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.32, metalness: 0.2 })));
+    const hStripe = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.06, 0.44), new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x16a34a, emissiveIntensity: 0.5 })); hStripe.position.y = 0.12; hHead.add(hStripe);
+    const hNoz = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.14, 12), brassMat); hNoz.rotation.x = Math.PI; hNoz.position.y = -0.34; hHead.add(hNoz);
+    hHead.position.set(0.18, -0.18, 0.06); hGantry.add(hHead); printer.add(hGantry);
+
+    const scrCanvas = document.createElement('canvas'); scrCanvas.width = 256; scrCanvas.height = 140;
+    const sctx = scrCanvas.getContext('2d');
+    sctx.fillStyle = '#0F172A'; sctx.fillRect(0, 0, 256, 140);
+    sctx.fillStyle = '#16A34A'; sctx.fillRect(14, 14, 74, 24);
+    sctx.fillStyle = '#FFFFFF'; sctx.font = 'bold 14px sans-serif'; sctx.fillText('H2S LIVE', 22, 31);
+    sctx.fillStyle = '#94A3B8'; sctx.font = '13px monospace'; sctx.fillText('NOZZLE  220 C', 14, 68); sctx.fillText('BED      60 C', 14, 90);
+    sctx.fillStyle = '#EA4C1D'; sctx.fillRect(14, 108, 165, 14); sctx.strokeStyle = '#334155'; sctx.strokeRect(14, 108, 228, 14);
+    const screenBox = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.42, 0.07), [frameDark, frameDark, frameDark, frameDark, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(scrCanvas) }), frameDark]);
+    screenBox.position.set(W / 2 - 0.56, baseY + H - 0.14, D / 2 + 0.04); screenBox.rotation.x = -0.22; printer.add(screenBox);
+
+    const doorPivot = new THREE.Group(); doorPivot.position.set(-W / 2 + 0.11, baseY + 0.24, D / 2 - 0.03);
+    const doorW = W - 0.22, doorH = bodyH - 0.22;
+    const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.035), glassMat); doorGlass.position.set(doorW / 2, doorH / 2, 0); doorPivot.add(doorGlass);
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.72, 0.09), frameDark); handle.position.set(doorW - 0.12, doorH * 0.55, 0.05); doorPivot.add(handle);
+    const trimTop = new THREE.Mesh(new THREE.BoxGeometry(doorW, 0.05, 0.045), frameDark); trimTop.position.set(doorW / 2, doorH - 0.025, 0); doorPivot.add(trimTop);
+    const trimBot = trimTop.clone(); trimBot.position.y = 0.025; doorPivot.add(trimBot);
+    printer.add(doorPivot);
+
+    const ams = new THREE.Group(); ams.position.set(0, baseY + H, -0.04);
+    const amsW = 1.98, amsD = 1.48, amsBaseH = 0.44;
+    const amsBase = new THREE.Mesh(new THREE.BoxGeometry(amsW, amsBaseH, amsD), frameDark); amsBase.position.y = amsBaseH / 2; amsBase.castShadow = true; ams.add(amsBase);
+    const amsLid = new THREE.Mesh(new THREE.BoxGeometry(amsW - 0.06, 0.56, amsD - 0.06), amsLidMat); amsLid.position.y = amsBaseH + 0.28; ams.add(amsLid);
+    const amsFront = new THREE.Mesh(new THREE.BoxGeometry(amsW, 0.12, 0.08), aluMat); amsFront.position.set(0, amsBaseH + 0.02, amsD / 2); ams.add(amsFront);
+    const spoolCols = [0x2563eb, 0xdc2626, 0x16a34a, 0xea4c1d];
+    const spoolGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 28); spoolGeo.rotateZ(Math.PI / 2);
+    const hubGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.31, 18); hubGeo.rotateZ(Math.PI / 2);
+    const flangeGeo = new THREE.CylinderGeometry(0.39, 0.39, 0.03, 28); flangeGeo.rotateZ(Math.PI / 2);
+    const flangeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.2 });
+    spoolCols.forEach((col, i) => {
+      const sg = new THREE.Group(); sg.position.set(-0.66 + i * 0.44, amsBaseH + 0.18, 0);
+      sg.add(new THREE.Mesh(spoolGeo, new THREE.MeshStandardMaterial({ color: col, roughness: 0.38 })));
+      sg.add(new THREE.Mesh(hubGeo, frameDark));
+      const fl1 = new THREE.Mesh(flangeGeo, flangeMat); fl1.position.x = -0.15; sg.add(fl1);
+      const fl2 = new THREE.Mesh(flangeGeo, flangeMat); fl2.position.x = 0.15; sg.add(fl2);
+      ams.add(sg);
+    });
+    const amsTubeCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, amsBaseH + 0.15, -amsD / 2), new THREE.Vector3(0, amsBaseH + 0.05, -amsD / 2 - 0.52), new THREE.Vector3(0, -0.35, -D / 2 - 0.26), new THREE.Vector3(0, -0.55, -D / 2 + 0.05)]);
+    ams.add(new THREE.Mesh(new THREE.TubeGeometry(amsTubeCurve, 20, 0.032, 8, false), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 })));
+    printer.add(ams);
+
+    let doorOpen = false, doorAngle = 0, hTime = 0;
+    const h2sDoorBtn = document.getElementById('h2sDoorBtn');
+    const viewBtns = [...document.querySelectorAll('[data-h2s-view]')];
+    const presets = { overview: { theta: 0.52, phi: 1.24, radius: 7.4, ty: 1.85 }, ams: { theta: 0.36, phi: 0.92, radius: 4.6, ty: 3.55 }, chamber: { theta: 0.14, phi: 1.32, radius: 4.8, ty: 1.75 } };
+    viewBtns.forEach(btn => {
+      btn.onclick = () => {
+        const p = presets[btn.dataset.h2sView];
+        hOrbit.tTheta = p.theta; hOrbit.tPhi = p.phi; hOrbit.tRadius = p.radius; hOrbit.tTarget.set(0, p.ty, 0);
+        viewBtns.forEach(b => b.classList.toggle('active', b === btn));
+        if (btn.dataset.h2sView === 'chamber' && !doorOpen) { doorOpen = true; h2sDoorBtn.classList.add('active'); h2sDoorBtn.textContent = 'Close Door'; }
+      };
+    });
+    h2sDoorBtn.onclick = () => { doorOpen = !doorOpen; h2sDoorBtn.classList.toggle('active', doorOpen); h2sDoorBtn.textContent = doorOpen ? 'Close Door' : 'Open Door'; };
+
+    function updateH2SScene(dt) {
+      hTime += dt; hOrbit.update(dt);
+      doorAngle += ((doorOpen ? -1.78 : 0) - doorAngle) * Math.min(1, dt * 6);
+      doorPivot.rotation.y = doorAngle;
+      hHead.position.x = Math.sin(hTime * 1.4) * 0.52;
+      hGantry.position.z = Math.cos(hTime * 0.9) * 0.36;
+      hSt.renderer.render(hSt.scene, hSt.cam);
+    }
+
+    /* ---------- SLIDE 13 (idx 12): CASE A (SPAGHETTI CLIFF + FIXES) & CASE E (FLOATING GHOST + FIX) ---------- */
+    // === CASE A: Fail (Flat Cliff Drooping Under Gravity) / Fix 1 (45° Angle Up) / Fix 2 (Supports) ===
+    const failAEl = document.getElementById('stageFailA');
+    const faSt = makeStudio(failAEl, 556, 315, 34);
+    const faOrbit = attachOrbit(failAEl, faSt.cam, new THREE.Vector3(0.15, 0.85, 0), { theta: 0.42, phi: 1.24, radius: 5.0, minR: 3, maxR: 8, autoSpin: 0.06 });
+    const faBed = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.18, 2.0), new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.72 }));
+    faBed.position.y = -0.09; faSt.scene.add(faBed);
+
+    const faOrange = new THREE.MeshStandardMaterial({ color: 0xea4c1d, roughness: 0.4 });
+    const faCleanGreen = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.38 });
+    const faSupMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.55, transparent: true, opacity: 0.78 });
+
+    // Shared left vertical wall
+    const faWall = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.2, 1.0), faOrange);
+    faWall.position.set(-0.85, 0.6, 0); faSt.scene.add(faWall);
+
+    // Mini brass nozzle
+    const faNoz = new THREE.Group();
+    const faCone = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.24, 14), brassMat); faCone.rotation.x = Math.PI; faCone.position.y = 0.12; faNoz.add(faCone);
+    const faBlk = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.3), darkMetal); faBlk.position.y = 0.32; faNoz.add(faBlk);
+    faSt.scene.add(faNoz);
+
+    // Mode 1 group: FAIL — strands dynamically sagging under gravity as nozzle leaves the edge!
+    const faFailGrp = new THREE.Group(); faSt.scene.add(faFailGrp);
+    const faStrands = [];
+    for (let s = 0; s < 5; s++) {
+      const z = -0.36 + s * 0.18;
+      const segs = [];
+      for (let k = 0; k < 14; k++) {
+        const t0 = k / 14, t1 = (k + 1) / 14;
+        const x0 = -0.42 + t0 * 1.42, x1 = -0.42 + t1 * 1.42;
+        // Gravity droop increases smoothly once nozzle leaves the wall edge (x > -0.42)
+        const y0 = 1.18 - Math.pow(t0, 1.65) * 0.62 - Math.sin(t0 * Math.PI * 2 + s) * 0.04 * t0;
+        const y1 = 1.18 - Math.pow(t1, 1.65) * 0.62 - Math.sin(t1 * Math.PI * 2 + s) * 0.04 * t1;
+        const v0 = new THREE.Vector3(x0, y0, z), v1 = new THREE.Vector3(x1, y1, z);
+        const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, v0.distanceTo(v1) * 1.08, 8), faOrange);
+        seg.position.copy(v0).add(v1).multiplyScalar(0.5);
+        seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v1.clone().sub(v0).normalize());
+        seg.visible = false;
+        faFailGrp.add(seg);
+        segs.push({ mesh: seg, x: x1, z });
+      }
+      faStrands.push(segs);
+    }
+
+    // Mode 2 group: FIX — 45° Angled Ramp building cleanly layer by layer!
+    const faAngleGrp = new THREE.Group(); faAngleGrp.visible = false; faSt.scene.add(faAngleGrp);
+    const faRampLayers = [];
+    for (let l = 0; l < 8; l++) {
+      const w = 0.22 + l * 0.16;
+      const ly = new THREE.Mesh(new THREE.BoxGeometry(w, 0.145, 0.98), faCleanGreen);
+      ly.position.set(-0.42 + w / 2, 0.08 + l * 0.15, 0);
+      ly.visible = false;
+      faAngleGrp.add(ly);
+      faRampLayers.push({ mesh: ly, xEnd: -0.42 + w, y: 0.15 + l * 0.15 });
+    }
+
+    // Mode 3 group: FIX — Removable Supports built underneath + crisp flat ledge on top!
+    const faSupGrp = new THREE.Group(); faSupGrp.visible = false; faSt.scene.add(faSupGrp);
+    const faSupCols = [];
+    [0.02, 0.48, 0.94].forEach(sx => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.12, 0.88), faSupMat);
+      col.position.set(sx, 0.56, 0); col.scale.y = 0.01;
+      faSupGrp.add(col); faSupCols.push(col);
+    });
+    const faFlatSteps = [];
+    for (let k = 0; k < 10; k++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.18, 0.98), faCleanGreen);
+      st.position.set(-0.35 + k * 0.145, 1.21, 0); st.visible = false;
+      faSupGrp.add(st); faFlatSteps.push(st);
+    }
+
+    let faMode = 'fail', faT = 0;
+    const faBtns = [...document.querySelectorAll('[data-fa-mode]')];
+    faBtns.forEach(btn => {
+      btn.onclick = () => {
+        faMode = btn.dataset.faMode; faT = 0;
+        faBtns.forEach(b => b.classList.toggle('active', b === btn));
+        faFailGrp.visible = faMode === 'fail';
+        faAngleGrp.visible = faMode === 'angle';
+        faSupGrp.visible = faMode === 'support';
+        faWall.material = faMode === 'fail' ? faOrange : faCleanGreen;
+      };
+    });
+
+    // === CASE E: Real Oblong Insert Tile + Floating Star/Name (Top-Down -> Side Peek + Drop Flat Fix) ===
+    const failEEl = document.getElementById('stageFailE');
+    const feSt = makeStudio(failEEl, 556, 315, 34);
+    const feOrbit = attachOrbit(failEEl, feSt.cam, new THREE.Vector3(0, 0.42, 0), { theta: 0.0, phi: 0.08, radius: 4.9, minR: 2.8, maxR: 8, autoSpin: 0 });
+    const feBed = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.16, 2.2), new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.72 }));
+    feBed.position.y = -0.08; feSt.scene.add(feBed);
+
+    // Oblong rounded insert tile (stadium shape)
+    const tileShape = new THREE.Shape();
+    const tw = 1.15, tr = 0.52;
+    tileShape.absarc(-tw, 0, tr, Math.PI / 2, -Math.PI / 2, false);
+    tileShape.absarc(tw, 0, tr, -Math.PI / 2, Math.PI / 2, false);
+    tileShape.closePath();
+    const tileGeo = new THREE.ExtrudeGeometry(tileShape, { depth: 0.24, bevelEnabled: false });
+    tileGeo.rotateX(-Math.PI / 2);
+    const feTile = new THREE.Mesh(tileGeo, new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.38 }));
+    feSt.scene.add(feTile);
+
+    // Raised star + chunky letter bars (initially hovering 0.48 above tile!)
+    const feTopGroup = new THREE.Group();
+    const starSh = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5 - Math.PI / 2, r = i % 2 === 0 ? 0.34 : 0.16;
+      if (i === 0) starSh.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else starSh.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    starSh.closePath();
+    const starGeo = new THREE.ExtrudeGeometry(starSh, { depth: 0.24, bevelEnabled: false });
+    starGeo.rotateX(-Math.PI / 2);
+    const feTopMat = new THREE.MeshStandardMaterial({ color: 0xea4c1d, roughness: 0.36 });
+    const feStar = new THREE.Mesh(starGeo, feTopMat); feStar.position.set(-0.78, 0, 0); feTopGroup.add(feStar);
+    // Chunky name plaque bars next to star
+    [-0.1, 0.38, 0.86].forEach(bx => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.46), feTopMat);
+      bar.position.set(bx, 0.12, 0); feTopGroup.add(bar);
+    });
+    feTopGroup.position.y = 0.72; // floating gap of 0.48 above tileTop (0.24)!
+    feSt.scene.add(feTopGroup);
+
+    // Subtle vertical red dashed gap gauge (only visible when floating & viewed from side)
+    const gapMarkers = new THREE.Group();
+    for (let g = 0; g < 4; g++) {
+      const dot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, 0.06), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      dot.position.set(0.38, 0.30 + g * 0.11, 0.26); gapMarkers.add(dot);
+    }
+    feSt.scene.add(gapMarkers);
+
+    let feSide = false, feFixed = false;
+    const feViewBtn = document.getElementById('feViewBtn');
+    const feFixBtn = document.getElementById('feFixBtn');
+    const feStatus = document.getElementById('feStatus');
+    feViewBtn.onclick = () => {
+      feSide = !feSide;
+      feOrbit.tPhi = feSide ? 1.44 : 0.08;
+      feOrbit.tTheta = feSide ? 0.12 : 0.0;
+      feViewBtn.textContent = feSide ? 'Top View' : 'Peek Side';
+      feStatus.textContent = feFixed ? 'TOUCHING! Zero air gap' : (feSide ? 'AIR GAP! Floating in mid-air' : 'Top view looks fine…');
+    };
+    feFixBtn.onclick = () => {
+      feFixed = !feFixed;
+      if (!feSide) { feSide = true; feOrbit.tPhi = 1.44; feOrbit.tTheta = 0.12; feViewBtn.textContent = 'Top View'; }
+      feFixBtn.classList.toggle('active', feFixed);
+      feFixBtn.textContent = feFixed ? 'Undo Fix' : 'Fix: Drop Flat';
+      feStatus.textContent = feFixed ? 'TOUCHING! Zero air gap' : 'AIR GAP! Floating in mid-air';
+    };
+
+    function updateSlide13(dt) {
+      faOrbit.update(dt);
+      faT += dt;
+      if (faMode === 'fail') {
+        const total = 5 * 14, cyc = (faT * 18) % (total + 24);
+        const idxNow = Math.min(total - 1, Math.floor(cyc));
+        let curX = -0.42, curZ = 0;
+        for (let s = 0; s < 5; s++) {
+          for (let k = 0; k < 14; k++) {
+            const gIdx = s * 14 + k, seg = faStrands[s][k];
+            seg.mesh.visible = gIdx <= cyc;
+            if (gIdx === idxNow) { curX = seg.x; curZ = seg.z; }
+          }
+        }
+        faNoz.position.set(curX, 1.2, curZ);
+      } else if (faMode === 'angle') {
+        const cyc = (faT * 2.2) % 11;
+        const vis = Math.min(8, Math.floor(cyc) + 1);
+        faRampLayers.forEach((l, i) => { l.mesh.visible = i < vis; });
+        const cur = faRampLayers[Math.min(7, vis - 1)];
+        faNoz.position.set(-0.42 + ((cyc % 1) * (cur.xEnd + 0.42)), cur.y, 0);
+      } else {
+        const cyc = (faT * 2.4) % 14;
+        const supP = Math.min(1, cyc / 4);
+        faSupCols.forEach(c => { c.scale.y = Math.max(0.01, supP); c.position.y = 0.56 * supP; });
+        if (cyc < 4) {
+          faFlatSteps.forEach(s => s.visible = false);
+          faNoz.position.set(0.02 + Math.sin(cyc * 5) * 0.45, 1.12 * supP, 0);
+        } else {
+          const stepIdx = Math.min(9, Math.floor((cyc - 4) * 1.3));
+          faFlatSteps.forEach((s, i) => s.visible = i <= stepIdx);
+          faNoz.position.set(-0.35 + stepIdx * 0.145, 1.31, 0);
+        }
+      }
+      faSt.renderer.render(faSt.scene, faSt.cam);
+
+      feOrbit.update(dt);
+      const targetY = feFixed ? 0.22 : 0.72;
+      feTopGroup.position.y += (targetY - feTopGroup.position.y) * Math.min(1, dt * 8);
+      gapMarkers.visible = !feFixed && feOrbit.phi > 0.7;
+      feTopMat.color.setHex(feFixed ? 0x16a34a : 0xea4c1d);
+      feSt.renderer.render(feSt.scene, feSt.cam);
+    }
+
+    /* ---------- SLIDE 14 (idx 13): CASE C (NOZZLE BUMP & LAY FLAT FIX) & CASE D (CUTAWAY NOZZLE & FLUSH FIX) ---------- */
+    // === CASE C: Tall Skinny Pillar gets nudged by Nozzle vs Laid Flat on its Side ===
+    const failCEl = document.getElementById('stageFailC');
+    const fcSt = makeStudio(failCEl, 556, 315, 34);
+    const fcOrbit = attachOrbit(failCEl, fcSt.cam, new THREE.Vector3(0, 0.95, 0), { theta: 0.35, phi: 1.24, radius: 5.2, minR: 3, maxR: 8, autoSpin: 0.05 });
+    const fcBed = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.18, 2.0), new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.72 }));
+    fcBed.position.y = -0.09; fcSt.scene.add(fcBed);
+
+    const fcNoz = new THREE.Group();
+    const fcCone = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.24, 14), brassMat); fcCone.rotation.x = Math.PI; fcCone.position.y = 0.12; fcNoz.add(fcCone);
+    const fcBlk = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.3), darkMetal); fcBlk.position.y = 0.32; fcNoz.add(fcBlk);
+    fcSt.scene.add(fcNoz);
+
+    // Tall mode: 10 stacked narrow segments pivoted at tiny right edge of foot
+    const fcTallPivot = new THREE.Group(); fcTallPivot.position.set(0.16, 0, 0); fcSt.scene.add(fcTallPivot);
+    const fcTallLayers = [];
+    for (let i = 0; i < 10; i++) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.32), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }));
+      m.position.set(-0.16, 0.09 + i * 0.185, 0); m.visible = false;
+      fcTallPivot.add(m); fcTallLayers.push(m);
+    }
+    // Flat mode: same exact bar laid horizontally on its big side (rock solid!)
+    const fcFlatGrp = new THREE.Group(); fcFlatGrp.visible = false; fcSt.scene.add(fcFlatGrp);
+    const fcFlatLayers = [];
+    for (let i = 0; i < 4; i++) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.085, 0.36), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.38 }));
+      m.position.set(0, 0.045 + i * 0.09, 0); m.visible = false;
+      fcFlatGrp.add(m); fcFlatLayers.push(m);
+    }
+
+    let fcMode = 'fail', fcT = 0;
+    const fcBtns = [...document.querySelectorAll('[data-fc-mode]')];
+    fcBtns.forEach(btn => {
+      btn.onclick = () => {
+        fcMode = btn.dataset.fcMode; fcT = 0;
+        fcBtns.forEach(b => b.classList.toggle('active', b === btn));
+        fcTallPivot.visible = fcMode === 'fail';
+        fcFlatGrp.visible = fcMode === 'flat';
+        fcTallPivot.rotation.z = 0;
+      };
+    });
+
+    // === BONUS D: Actual Red Base + Green Hex Charm + Cutaway Translucent Nozzle Melt Chamber ===
+    const failDEl = document.getElementById('stageFailD');
+    const fdSt = makeStudio(failDEl, 556, 315, 34);
+    const fdOrbit = attachOrbit(failDEl, fdSt.cam, new THREE.Vector3(0.35, 0.72, 0), { theta: 0.22, phi: 1.20, radius: 5.0, minR: 3, maxR: 8, autoSpin: 0.04 });
+    const fdBed = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 2.2), new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.72 }));
+    fdBed.position.y = -0.09; fdSt.scene.add(fdBed);
+
+    // Red circular charm base (already finished!)
+    const fdRedBase = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.24, 32), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.4 }));
+    fdRedBase.position.set(-0.35, 0.12, 0); fdSt.scene.add(fdRedBase);
+
+    // 6 hexagonal layers printed on top of red base
+    const fdHexLayers = [];
+    for (let i = 0; i < 6; i++) {
+      const mat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.4 });
+      const hex = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.095, 6), mat);
+      hex.position.set(-0.35, 0.29 + i * 0.10, 0); hex.visible = false;
+      fdSt.scene.add(hex); fdHexLayers.push({ mesh: hex, mat });
+    }
+    const muddyPalette = [0x6b2714, 0x5f3b16, 0x4d6b18, 0x22a845, 0x16a34a, 0x16a34a];
+
+    // Purge chute box on the right (x = 1.35) + purge coil
+    const chute = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.26, 0.66), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 }));
+    chute.position.set(1.35, 0.13, 0); fdSt.scene.add(chute);
+    const purgeCoilMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.4 });
+    const purgeCoil = new THREE.Mesh(new THREE.TorusKnotGeometry(0.16, 0.045, 32, 6, 2, 3), purgeCoilMat);
+    purgeCoil.position.set(1.35, 0.34, 0); purgeCoil.visible = false; fdSt.scene.add(purgeCoil);
+
+    // Cutaway translucent nozzle showing live melt-chamber colour!
+    const fdNoz = new THREE.Group();
+    const chamberMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, emissive: 0x330000, roughness: 0.3 });
+    const chamberCore = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.04, 0.46, 14), chamberMat);
+    chamberCore.position.y = 0.28; fdNoz.add(chamberCore);
+    const outerGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.11, 0.52, 16), new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.32, roughness: 0.15 }));
+    outerGlass.position.y = 0.30; fdNoz.add(outerGlass);
+    // Incoming green filament rod entering top of cutaway nozzle
+    const inFil = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.55, 12), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.35 }));
+    inFil.position.y = 0.78; fdNoz.add(inFil);
+    fdSt.scene.add(fdNoz);
+
+    let fdMode = 'fail', fdT = 0;
+    const fdBtns = [...document.querySelectorAll('[data-fd-mode]')];
+    fdBtns.forEach(btn => {
+      btn.onclick = () => {
+        fdMode = btn.dataset.fdMode; fdT = 0;
+        fdBtns.forEach(b => b.classList.toggle('active', b === btn));
+        purgeCoil.visible = false;
+      };
+    });
+
+    function updateSlide14(dt) {
+      fcOrbit.update(dt);
+      fcT += dt;
+      if (fcMode === 'fail') {
+        const cyc = fcT % 6.2;
+        if (cyc < 3.6) {
+          // Print layers 1..9 cleanly
+          const vis = Math.min(10, Math.floor((cyc / 3.6) * 10) + 1);
+          fcTallLayers.forEach((l, i) => l.visible = i < vis);
+          fcTallPivot.rotation.z = 0;
+          const topY = 0.18 + (vis - 1) * 0.185;
+          fcNoz.position.set(Math.sin(cyc * 9) * 0.12, topY, 0);
+        } else if (cyc < 4.9) {
+          // Nozzle sweeps left->right at top and physically bumps the tower over!
+          fcTallLayers.forEach(l => l.visible = true);
+          const p = Math.min(1, (cyc - 3.6) / 0.85);
+          fcNoz.position.set(-0.35 + p * 0.95, 1.88, 0);
+          if (p > 0.22) {
+            const tip = Math.min(1, (p - 0.22) / 0.65);
+            fcTallPivot.rotation.z = -tip * tip * 1.48; // tips smoothly right onto the bed!
+          }
+        } else {
+          fcTallPivot.rotation.z = -1.48;
+          fcNoz.position.set(0.6, 2.05, 0);
+        }
+      } else {
+        const cyc = (fcT * 1.4) % 5.2;
+        const vis = Math.min(4, Math.floor(cyc) + 1);
+        fcFlatLayers.forEach((l, i) => l.visible = i < vis);
+        const topY = 0.1 + (vis - 1) * 0.09;
+        fcNoz.position.set(Math.sin(fcT * 4.5) * 0.85, topY, 0);
+      }
+      fcSt.renderer.render(fcSt.scene, fcSt.cam);
+
+      fdOrbit.update(dt);
+      fdT += dt;
+      if (fdMode === 'fail') {
+        purgeCoil.visible = false;
+        const cyc = (fdT * 1.35) % 8.5;
+        const vis = Math.min(6, Math.floor(cyc) + 1);
+        fdHexLayers.forEach((h, i) => {
+          h.mesh.visible = i < vis;
+          h.mat.color.setHex(muddyPalette[i]);
+        });
+        chamberMat.color.setHex(muddyPalette[Math.min(5, vis - 1)]);
+        const topY = 0.35 + (vis - 1) * 0.10;
+        fdNoz.position.set(-0.35 + Math.cos(fdT * 5) * 0.38, topY, Math.sin(fdT * 5) * 0.38);
+      } else {
+        const cyc = fdT % 7.5;
+        if (cyc < 2.6) {
+          // Step 1: Flush in purge chute until cutaway chamber turns pure bright green!
+          fdHexLayers.forEach(h => h.mesh.visible = false);
+          purgeCoil.visible = true;
+          const fp = cyc / 2.6;
+          purgeCoil.scale.setScalar(0.25 + fp * 0.85);
+          const flushCols = [0xb91c1c, 0x7c2d12, 0x65a30d, 0x16a34a];
+          const colNow = flushCols[Math.min(3, Math.floor(fp * 4))];
+          chamberMat.color.setHex(colNow);
+          purgeCoilMat.color.setHex(fp < 0.7 ? 0x7c2d12 : 0x16a34a);
+          fdNoz.position.set(1.35, 0.56, 0);
+        } else {
+          // Step 2: Glide to charm & print 100% pure bright green from Layer 1!
+          purgeCoil.visible = true;
+          chamberMat.color.setHex(0x16a34a);
+          const vis = Math.min(6, Math.floor((cyc - 2.6) * 1.6) + 1);
+          fdHexLayers.forEach((h, i) => {
+            h.mesh.visible = i < vis;
+            h.mat.color.setHex(0x16a34a);
+          });
+          const topY = 0.35 + (vis - 1) * 0.10;
+          fdNoz.position.set(-0.35 + Math.cos(fdT * 5) * 0.38, topY, Math.sin(fdT * 5) * 0.38);
+        }
+      }
+      fdSt.renderer.render(fdSt.scene, fdSt.cam);
+    }
+
+    /* ---------- SLIDE 15 (idx 14): SNAP BATTLE ROUND 1 — FLAT VS UPRIGHT ---------- */
+    const s1El = document.getElementById('stageSnap1');
+    const s1St = makeStudio(s1El, 740, 720, 35);
+    const s1Orbit = attachOrbit(s1El, s1St.cam, new THREE.Vector3(0, 0.65, 0), { theta: 0.32, phi: 1.18, radius: 6.8, minR: 3.8, maxR: 11, autoSpin: 0.05 });
+
+    const standMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.4 });
+    const standBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.35, 2.2), standMat); standBase.position.y = -0.18; s1St.scene.add(standBase);
+    const clampBlock = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.25, 0.85), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45 }));
+    clampBlock.position.set(0, 0.62, -0.55); s1St.scene.add(clampBlock);
+
+    const flatTab = new THREE.Group(); flatTab.position.set(-1.35, 0.98, -0.12);
+    for (let l = 0; l < 6; l++) {
+      const ly = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.048, 2.1), new THREE.MeshStandardMaterial({ color: l % 2 === 0 ? 0x2563eb : 0x3b82f6, roughness: 0.4 }));
+      ly.position.set(0, -0.12 + l * 0.052, 1.05); flatTab.add(ly);
+    }
+    const flatWashers = new THREE.Group(); flatWashers.position.set(0, 0.22, 1.75);
+    for (let w = 0; w < 4; w++) {
+      const ws = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 10, 22), steelMat);
+      ws.rotation.x = Math.PI / 2; ws.position.y = w * 0.13; ws.visible = false; flatWashers.add(ws);
+    }
+    flatTab.add(flatWashers);
+    s1St.scene.add(flatTab);
+
+    const upFixed = new THREE.Group(); upFixed.position.set(1.35, 0.98, -0.12);
+    for (let s = 0; s < 5; s++) {
+      const sl = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.31, 0.15), new THREE.MeshStandardMaterial({ color: s % 2 === 0 ? 0xea4c1d : 0xf97316, roughness: 0.4 }));
+      sl.position.set(0, 0, 0.08 + s * 0.16); upFixed.add(sl);
+    }
+    s1St.scene.add(upFixed);
+
+    const upBroken = new THREE.Group(); upBroken.position.set(1.35, 0.98, 0.68);
+    for (let s = 0; s < 8; s++) {
+      const sl = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.31, 0.15), new THREE.MeshStandardMaterial({ color: s % 2 === 0 ? 0xea4c1d : 0xf97316, roughness: 0.4 }));
+      sl.position.set(0, 0, 0.08 + s * 0.16); upBroken.add(sl);
+    }
+    const upWashers = new THREE.Group(); upWashers.position.set(0, 0.22, 0.95);
+    for (let w = 0; w < 2; w++) {
+      const ws = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 10, 22), steelMat);
+      ws.rotation.x = Math.PI / 2; ws.position.y = w * 0.13; ws.visible = false; upWashers.add(ws);
+    }
+    upBroken.add(upWashers);
+    s1St.scene.add(upBroken);
+
+    let s1Testing = false, s1T = 0;
+    const snap1RunBtn = document.getElementById('snap1RunBtn');
+    const snap1ResetBtn = document.getElementById('snap1ResetBtn');
+    const snap1Status = document.getElementById('snap1Status');
+    function resetSnap1() {
+      s1T = 0; flatTab.rotation.x = 0;
+      upBroken.position.set(1.35, 0.98, 0.68); upBroken.rotation.x = 0;
+      flatWashers.children.forEach(w => w.visible = false);
+      upWashers.children.forEach(w => w.visible = false);
+      snap1RunBtn.classList.remove('active');
+      snap1Status.textContent = 'Unloaded — Click Test Load!';
+    }
+    snap1RunBtn.onclick = () => { resetSnap1(); s1Testing = true; snap1RunBtn.classList.add('active'); snap1Status.textContent = 'Adding washers…'; };
+    snap1ResetBtn.onclick = () => { s1Testing = false; resetSnap1(); };
+
+    function updateSnap1(dt) {
+      s1Orbit.update(dt);
+      if (s1Testing) {
+        s1T += dt;
+        const wCount = Math.min(4, Math.floor(s1T * 1.1) + 1);
+        flatWashers.children.forEach((w, i) => w.visible = i < wCount);
+        upWashers.children.forEach((w, i) => w.visible = i < Math.min(2, wCount));
+        flatTab.rotation.x = Math.min(0.11, s1T * 0.032);
+        if (s1T < 2.0) { upBroken.rotation.x = s1T * 0.05; }
+        else {
+          const ft = Math.min(1.0, (s1T - 2.0) * 1.8);
+          upBroken.position.y = 0.98 - ft * ft * 0.92;
+          upBroken.rotation.x = 0.1 + ft * 0.85;
+          snap1Status.textContent = 'UPRIGHT SNAPPED along seam · FLAT HOLDS!';
+          if (ft >= 1.0 && wCount >= 4) s1Testing = false;
+        }
+      }
+      s1St.renderer.render(s1St.scene, s1St.cam);
+    }
+
+    /* ---------- MASTER RENDER LOOP (ACTIVE SLIDE ONLY) ---------- */
+    let lastTs = performance.now();
+    window._onSlideChange = (i) => {
+      activeSlide = i;
+      if (i === 14) { s1Testing = false; resetSnap1(); }
+    };
+    function animate(ts) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (activeSlide === 3) updateNozzleScene(dt);
+      else if (activeSlide === 4) updateH2SScene(dt);
+      else if (activeSlide === 12) updateSlide13(dt);
+      else if (activeSlide === 13) updateSlide14(dt);
+      else if (activeSlide === 14) updateSnap1(dt);
+    }
+    requestAnimationFrame(animate);
+  }
+
+  /* ==================== INTERACTIVE LIGHTNING RECAP QUIZ (SLIDE 17) ==================== */
+  const quizBlocks = [...document.querySelectorAll('.quiz-block')];
+  const quizScoreEl = document.getElementById('quizScore');
+  const quizResetBtn = document.getElementById('quizResetBtn');
+  const solvedSet = new Set();
+  const sillyMsgs = ['Haha, nope — try again!', 'Not quite — shout another!', 'Oops, try another letter!'];
+
+  function updateQuizScore() {
+    const n = solvedSet.size;
+    quizScoreEl.textContent = n === 3 ? '3 / 3 — Certified Makers!' : `Score: ${n} / 3`;
+    quizScoreEl.classList.toggle('win', n === 3);
+  }
+  quizBlocks.forEach((blk, qIdx) => {
+    const fb = blk.querySelector('.quiz-feedback');
+    const opts = [...blk.querySelectorAll('.q-opt')];
+    opts.forEach((opt, oIdx) => {
+      opt.onclick = () => {
+        if (opt.dataset.correct === 'true') {
+          opt.classList.add('correct');
+          fb.textContent = 'Spot on!';
+          fb.style.color = '#16A34A';
+          solvedSet.add(qIdx);
+          updateQuizScore();
+        } else {
+          opt.classList.add('wrong');
+          fb.textContent = sillyMsgs[(qIdx + oIdx) % sillyMsgs.length];
+          fb.style.color = '#DC2626';
+        }
+      };
+    });
+  });
+  quizResetBtn.onclick = () => {
+    solvedSet.clear();
+    quizBlocks.forEach(blk => {
+      blk.querySelector('.quiz-feedback').textContent = '';
+      blk.querySelectorAll('.q-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+    });
+    updateQuizScore();
+  };
+
+  show(0);
+</script>
+</body>
+</html>

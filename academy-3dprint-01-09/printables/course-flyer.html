@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WiraBot 3D Printing Exposure Workshop — Course Flyer (A4 · 09:30–12:30)</title>
+  <style>
+    :root {
+      --navy: #0E1626;
+      --ink-soft: #334155;
+      --wira: #EA4C1D;
+      --wira-soft: #FDF0EC;
+      --steel: #2B6CB0;
+      --steel-soft: #EEF4FA;
+      --green: #16A34A;
+      --green-soft: #F0FDF4;
+      --paper: #F6F5F0;
+      --border: #DDDCD5;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    @page { size: A4 portrait; margin: 0; }
+    html, body {
+      font-family: var(--font-sans); color: var(--navy); background: #E2E8F0;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .print-toolbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--navy); color: #fff; padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 13px;
+    }
+    .print-toolbar strong { color: #FDBA74; }
+    .print-btn { background: var(--wira); color: #fff; border: none; border-radius: 6px; padding: 8px 16px; font-weight: 700; cursor: pointer; }
+    .sheet {
+      width: 210mm; height: 297mm; background: #fff; margin: 14px auto;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 8px 28px rgba(15,23,42,.18);
+    }
+    @media print {
+      body { background: #fff; }
+      .print-toolbar { display: none; }
+      .sheet { margin: 0; box-shadow: none; }
+    }
+    .hero {
+      background: var(--navy); color: #fff; padding: 8mm 14mm 7mm;
+      position: relative;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4mm; }
+    .hero-top img {
+      height: 58px; width: 58px; display: block;
+    }
+    .badge {
+      background: var(--wira); color: #fff; font-weight: 800; font-size: 9pt;
+      padding: 5px 12px; border-radius: 999px; letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .hero h1 { font-size: 27pt; line-height: 1.06; letter-spacing: -0.025em; margin-bottom: 3mm; }
+    .hero h1 span { color: #FF7A50; }
+    .hero p { font-size: 11pt; color: #CBD5E1; max-width: 155mm; line-height: 1.4; }
+    .accent-bar { height: 2.5mm; background: linear-gradient(90deg, var(--wira), var(--steel), var(--green)); }
+    .body { padding: 7mm 14mm; display: flex; flex-direction: column; gap: 4.5mm; flex: 1; }
+    .info-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm;
+    }
+    .info-box {
+      background: var(--paper); border: 2px solid var(--border); border-radius: 10px; padding: 3mm 3.5mm;
+    }
+    .info-box label {
+      display: block; font-size: 7.5pt; font-weight: 800; text-transform: uppercase;
+      color: var(--wira); letter-spacing: 0.07em; margin-bottom: 1mm;
+    }
+    .info-box .val { font-size: 11pt; font-weight: 800; color: var(--navy); }
+    .edit { background: #FEF3C7; color: #0E1626; padding: 0 3px; border-radius: 3px; font-weight: 700; }
+    h2 { font-size: 14pt; color: var(--navy); margin-bottom: 2.5mm; }
+    .pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; }
+    .pillar {
+      border: 2px solid var(--border); border-radius: 10px; padding: 3.5mm 4mm; background: #fff;
+    }
+    .pillar h3 { font-size: 10pt; color: var(--navy); margin-bottom: 1mm; }
+    .pillar p { font-size: 8.5pt; color: var(--ink-soft); line-height: 1.35; }
+    .timeline {
+      background: var(--steel-soft); border: 2px solid #BFDBFE; border-radius: 10px; padding: 3.5mm 4.5mm;
+    }
+    .tl-row {
+      display: grid; grid-template-columns: 28mm 1fr; gap: 3mm;
+      padding: 1.2mm 0; border-bottom: 1px dashed #93C5FD; font-size: 8.5pt;
+    }
+    .tl-row:last-child { border-bottom: none; }
+    .tl-time { font-weight: 800; color: var(--steel); }
+    .cta {
+      margin-top: auto; background: var(--navy); color: #fff; border-radius: 12px;
+      padding: 4.5mm 5.5mm; display: grid; grid-template-columns: 1.4fr 0.7fr; gap: 5mm; align-items: center;
+    }
+    .cta h2 { color: #fff; font-size: 14pt; margin-bottom: 1.5mm; }
+    .cta p { color: #CBD5E1; font-size: 8.8pt; line-height: 1.4; }
+    .qr {
+      background: #fff; color: var(--navy); border-radius: 9px; height: 24mm;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      font-size: 8pt; font-weight: 800; padding: 2.5mm; border: 2px dashed #94A3B8;
+    }
+    .notes { font-size: 8pt; color: var(--ink-soft); display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <div><strong>WiraBot Course Flyer</strong> — Edit highlighted <span style="background:#FEF3C7;color:#000;padding:0 4px;border-radius:3px">[EDIT: ...]</span> fields before printing!</div>
+    <button class="print-btn" onclick="window.print()">Print A4 Flyer</button>
+  </div>
+
+  <section class="sheet">
+    <div class="hero">
+      <div class="hero-top">
+        <img src="../assets/branding/wirabot-academy-logo.png" alt="WiraBot Academy">
+        <span class="badge">Ages 7–12 · Beginner Friendly</span>
+      </div>
+      <h1>My First <span>3D Printing</span> Adventure!</h1>
+      <p>A fun, hands-on 3-hour exposure workshop — zero experience needed! Pick your favourite colour tag, design your own custom Name + Icon plate, watch it print <strong>LIVE</strong>, play our Funny Fail &amp; Snap Battle games, and snap your bag tag together to take home!</p>
+    </div>
+    <div class="accent-bar"></div>
+
+    <div class="body">
+      <div class="info-strip">
+        <div class="info-box">
+          <label>Date &amp; Time</label>
+          <div class="val"><span class="edit">[EDIT: Sat, DD Month YYYY]</span><br>09:30–12:30 (3 hrs)</div>
+        </div>
+        <div class="info-box">
+          <label>Workshop Fee</label>
+          <div class="val">RM <span class="edit">[EDIT: 000]</span> / child<br><span style="font-size:8pt;color:#475569;font-weight:600">All materials included</span></div>
+        </div>
+        <div class="info-box">
+          <label>Small Group</label>
+          <div class="val">Max 10 Makers<br><span style="font-size:8pt;color:#475569;font-weight:600">Ages 7–12 (no lunch break)</span></div>
+        </div>
+      </div>
+
+      <div>
+        <h2>What Makes This Workshop Awesome</h2>
+        <div class="pillars">
+          <div class="pillar">
+            <h3>1. Snap-Together Hero Bag Tag</h3>
+            <p>Kids pick a colourful pre-printed baseplate, design their own <strong>custom Name + Icon tile</strong>, watch it print live on our Bambu Lab H2S, and <strong>snap it together!</strong></p>
+          </div>
+          <div class="pillar">
+            <h3>2. Made for Young Beginners</h3>
+            <p>Zero overwhelming jargon! Ready-made starter tiles and chunky icons give every child aged 7–12 an instant, stress-free creative win.</p>
+          </div>
+          <div class="pillar">
+            <h3>3. Funny Fails &amp; Snap Battle</h3>
+            <p>Touch hilarious failed prints to learn the <strong>3 Magic Rules</strong>, then cheer during our hands-on <em>Flat vs. Upright</em> plastic strength battle!</p>
+          </div>
+          <div class="pillar">
+            <h3>4. Safe, Half Screen / Half Hands-On</h3>
+            <p>Laptops close at 10:55! Enclosed printer, kid-safe 60 cm viewing zone, and a free TinkerCAD Classroom code to keep creating at home.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <h2 style="font-size:12pt;margin-bottom:2mm">Morning Flow (09:30–12:30)</h2>
+        <div class="tl-row"><span class="tl-time">09:30–09:50</span><span><strong>Touch &amp; Wonder:</strong> Pick your base colour, wake up the 3D printer, touch 2 funny fails!</span></div>
+        <div class="tl-row"><span class="tl-time">09:50–10:55</span><span><strong>3D Playground &amp; Design:</strong> Playful 3-move game + design your custom Name + Icon tile!</span></div>
+        <div class="tl-row"><span class="tl-time">10:55–11:45</span><span><strong>Break, Live Print &amp; Lab:</strong> Watch all 10 tiles slice &amp; print live · Funny Fails · Snap Battle!</span></div>
+        <div class="tl-row"><span class="tl-time">11:45–12:30</span><span><strong>Snap, Share &amp; Take Home:</strong> Pop fresh tiles, <strong>CLICK</strong> together, add clasp, show &amp; celebrate!</span></div>
+      </div>
+
+      <div class="cta">
+        <div>
+          <h2>Reserve a Seat Today!</h2>
+          <p>
+            <strong>Venue:</strong> <span class="edit">[EDIT: WiraBot Maker Lab, Street Address, City]</span><br>
+            <strong>WhatsApp / Call:</strong> <span class="edit">[EDIT: +60 1X-XXX XXXX]</span><br>
+            <strong>Email:</strong> <span class="edit">[EDIT: hello@wirabot.com]</span>
+          </p>
+        </div>
+        <div class="qr"><span class="edit">[EDIT: Paste QR Code or Sign-Up URL]</span></div>
+      </div>
+
+      <div class="notes">
+        <span>All laptops, mice, 3D printing filament &amp; bag-tag clasps provided!</span>
+        <span>Bring: Water bottle &amp; big imagination.</span>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
