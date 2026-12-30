@@ -23,14 +23,16 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    width: 100%; height: 100%; overflow: hidden;
+    width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
     background: #070B12; color: var(--ink); font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
   }
-  .app { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+  .app { display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh; }
   .viewport {
     flex: 1; display: flex; align-items: center; justify-content: center;
     background: #090E18; position: relative; overflow: hidden;
+    min-height: 0;
   }
   .stage {
     width: 1280px; height: 720px; position: relative;
@@ -165,6 +167,7 @@
     position: relative; width: 100%; height: 100%;
     background: radial-gradient(circle at 50% 42%, #1C263B 0%, #0D1422 80%);
     overflow: hidden; cursor: grab; user-select: none;
+    touch-action: none;
   }
   .stage-3d.compact { height: 315px; border-radius: 12px; }
   .stage-3d:active { cursor: grabbing; }
@@ -252,16 +255,53 @@
 
   /* Presenter Control Bar (outside slide canvas) */
   .controls {
-    height: 44px; background: #0B1220; border-top: 1px solid rgba(255,255,255,0.09);
+    min-height: 44px; background: #0B1220; border-top: 1px solid rgba(255,255,255,0.09);
     color: #CBD5E1; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 18px; font-size: 13px;
+    padding: 6px 18px calc(6px + env(safe-area-inset-bottom)); font-size: 13px; gap: 10px;
+    flex-shrink: 0;
   }
   .ctrl-grp { display: flex; align-items: center; gap: 8px; }
   .cbtn {
     background: #172133; color: #F1F5F9; border: 1px solid rgba(255,255,255,0.12);
     border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    touch-action: manipulation; white-space: nowrap;
   }
   .cbtn:hover { background: var(--wira); border-color: var(--wira); }
+
+  /* Mobile portrait hint pill */
+  .rotate-hint {
+    display: none; position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%;
+    transform: translateX(-50%); z-index: 80;
+    background: rgba(11,18,32,0.88); backdrop-filter: blur(8px);
+    color: #E2E8F0; border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px; padding: 7px 12px 7px 14px; font-size: 12px; font-weight: 600;
+    align-items: center; gap: 10px; max-width: calc(100vw - 24px); white-space: nowrap;
+  }
+  .rotate-hint button {
+    background: transparent; border: none; color: #94A3B8; font-size: 16px;
+    line-height: 1; cursor: pointer; padding: 0 2px;
+  }
+
+  .no-webgl .stage-3d canvas { display: none !important; }
+  .no-webgl .stage-3d .print-only-img { display: block !important; }
+
+  @media (max-width: 760px) {
+    .controls { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); gap: 6px; }
+    .ctrl-grp { gap: 6px; }
+    .cbtn { padding: 8px 10px; min-height: 36px; font-size: 12px; }
+    .hk, #slideLabel { display: none; }
+    #counter { min-width: 48px !important; font-size: 12px; }
+    .notes-drawer {
+      left: 12px; right: 12px; width: auto; max-height: 44dvh;
+      bottom: calc(60px + env(safe-area-inset-bottom));
+    }
+    .grid-overlay { padding: 16px; }
+    .grid-list { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+    .g-item { padding: 12px; }
+  }
+  @media (max-width: 700px) and (orientation: portrait) {
+    .rotate-hint:not(.dismissed) { display: flex; }
+  }
 
   /* Notes Drawer */
   .notes-drawer {
@@ -291,7 +331,7 @@
   @media print {
     @page { size: 1280px 720px; margin: 0; }
     html, body { width: 1280px; height: auto; overflow: visible; background: #fff; }
-    .controls, .notes-drawer, .grid-overlay, .reveal-btn, .hud-bar { display: none !important; }
+    .controls, .notes-drawer, .grid-overlay, .rotate-hint, .reveal-btn, .hud-bar { display: none !important; }
     .app, .viewport, .stage { display: block; width: 1280px; height: auto; transform: none !important; box-shadow: none; background: #fff; }
     .slide {
       position: relative; opacity: 1 !important; visibility: visible !important;
@@ -918,17 +958,22 @@
   <!-- Presenter Controls (outside slide canvas) -->
   <div class="controls">
     <div class="ctrl-grp">
-      <button class="cbtn" id="prevBtn">← Prev</button>
+      <button class="cbtn" id="prevBtn" aria-label="Previous slide">←<span class="hk"> Prev</span></button>
       <span id="counter" style="font-family:var(--font-mono);font-weight:700;min-width:64px;text-align:center">01 / 17</span>
-      <button class="cbtn" id="nextBtn">Next →</button>
+      <button class="cbtn" id="nextBtn" aria-label="Next slide"><span class="hk">Next </span>→</button>
     </div>
     <div style="font-size:12px;color:#94A3B8" id="slideLabel">Cover — First Look at 3D Printing</div>
     <div class="ctrl-grp">
-      <button class="cbtn" id="notesBtn">Notes (N)</button>
-      <button class="cbtn" id="gridBtn">Grid (G)</button>
-      <button class="cbtn" id="fsBtn">Fullscreen (F)</button>
+      <button class="cbtn" id="notesBtn">Notes<span class="hk"> (N)</span></button>
+      <button class="cbtn" id="gridBtn">Grid<span class="hk"> (G)</span></button>
+      <button class="cbtn" id="fsBtn">Full<span class="hk">screen (F)</span></button>
     </div>
   </div>
+</div>
+
+<div class="rotate-hint" id="rotateHint">
+  <span>Rotate to landscape · Swipe slides</span>
+  <button type="button" id="dismissHint" aria-label="Dismiss tip">×</button>
 </div>
 
 <div class="notes-drawer" id="notesDrawer">
@@ -1022,9 +1067,16 @@
   document.getElementById('notesBtn').onclick = () => notesDrawer.classList.toggle('open');
   document.getElementById('gridBtn').onclick = () => gridOverlay.classList.toggle('open');
   document.getElementById('closeGrid').onclick = () => gridOverlay.classList.remove('open');
-  document.getElementById('fsBtn').onclick = () => {
+  const fsBtn = document.getElementById('fsBtn');
+  if (!document.documentElement.requestFullscreen) {
+    fsBtn.style.display = 'none';
+  }
+  fsBtn.onclick = () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
     else document.exitFullscreen?.();
+  };
+  document.getElementById('dismissHint').onclick = () => {
+    document.getElementById('rotateHint').classList.add('dismissed');
   };
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return;
@@ -1032,10 +1084,32 @@
     else if (e.key === 'ArrowLeft') show(idx - 1);
     else if (e.key.toLowerCase() === 'n') notesDrawer.classList.toggle('open');
     else if (e.key.toLowerCase() === 'g') gridOverlay.classList.toggle('open');
-    else if (e.key.toLowerCase() === 'f') document.getElementById('fsBtn').click();
+    else if (e.key.toLowerCase() === 'f') fsBtn.click();
     else if (e.key === 'Escape') { gridOverlay.classList.remove('open'); notesDrawer.classList.remove('open'); }
   });
+  // Touch swipe navigation between slides (ignored inside 3D stages & controls)
+  let swipeStart = null;
+  viewport.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1 || e.target.closest('.stage-3d, .hud-group, .move-btn, .q-opt, .reveal-btn, button')) {
+      swipeStart = null;
+      return;
+    }
+    swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+  }, { passive: true });
+  viewport.addEventListener('touchend', (e) => {
+    if (!swipeStart || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - swipeStart.x;
+    const dy = e.changedTouches[0].clientY - swipeStart.y;
+    const dt = Date.now() - swipeStart.t;
+    swipeStart = null;
+    if (dt < 600 && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      show(dx < 0 ? idx + 1 : idx - 1);
+    }
+  }, { passive: true });
+
   window.addEventListener('resize', scaleStage);
+  window.addEventListener('orientationchange', () => setTimeout(scaleStage, 80));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', scaleStage);
   scaleStage();
 
   /* ==================== SHARED ORBIT & RENDERER HELPERS ==================== */
@@ -1044,23 +1118,53 @@
       theta: opts.theta, phi: opts.phi, radius: opts.radius,
       tTheta: opts.theta, tPhi: opts.phi, tRadius: opts.radius,
       target: target.clone(), tTarget: target.clone(),
-      dragging: false, lx: 0, ly: 0,
+      dragging: false, lx: 0, ly: 0, pinchDist: null,
       minR: opts.minR || 2.2, maxR: opts.maxR || 12,
       autoSpin: opts.autoSpin || 0
     };
+    const pointers = new Map();
+    const getPinchDist = () => {
+      const pts = [...pointers.values()];
+      return pts.length === 2 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : null;
+    };
     el.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.hud-group')) return;
-      state.dragging = true; state.lx = e.clientX; state.ly = e.clientY;
-      el.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        state.dragging = true; state.lx = e.clientX; state.ly = e.clientY;
+        state.pinchDist = null;
+      } else if (pointers.size === 2) {
+        state.dragging = false;
+        state.pinchDist = getPinchDist();
+      }
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
     });
     el.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const d = getPinchDist();
+        if (state.pinchDist && d) {
+          state.tRadius = Math.max(state.minR, Math.min(state.maxR, state.tRadius * (state.pinchDist / d)));
+        }
+        state.pinchDist = d;
+        return;
+      }
       if (!state.dragging) return;
       const dx = e.clientX - state.lx, dy = e.clientY - state.ly;
       state.lx = e.clientX; state.ly = e.clientY;
       state.tTheta -= dx * 0.008;
       state.tPhi = Math.max(0.15, Math.min(1.50, state.tPhi - dy * 0.007));
     });
-    const endDrag = () => { state.dragging = false; };
+    const endDrag = (e) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size === 1) {
+        const [rem] = pointers.values();
+        state.lx = rem.x; state.ly = rem.y; state.dragging = true; state.pinchDist = null;
+      } else {
+        state.dragging = false; state.pinchDist = null;
+      }
+    };
     el.addEventListener('pointerup', endDrag);
     el.addEventListener('pointercancel', endDrag);
     el.addEventListener('wheel', (e) => {
@@ -1109,7 +1213,7 @@
   }
 
   /* ==================== THREE.JS SCENES ==================== */
-  if (typeof THREE !== 'undefined') {
+  if (typeof THREE !== 'undefined') try {
     let activeSlide = 0;
 
     // Shared PEI plate texture
@@ -1838,6 +1942,9 @@
       else if (activeSlide === 14) updateSnap1(dt);
     }
     requestAnimationFrame(animate);
+  } catch (err) {
+    console.warn('WebGL unavailable, falling back to static images:', err);
+    document.body.classList.add('no-webgl');
   }
 
   /* ==================== INTERACTIVE LIGHTNING RECAP QUIZ (SLIDE 17) ==================== */
